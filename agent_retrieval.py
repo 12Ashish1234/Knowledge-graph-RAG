@@ -1,6 +1,7 @@
 import os
 import sys
 import json
+import re
 import ollama
 from neo4j import GraphDatabase
 
@@ -62,13 +63,14 @@ def generate_cypher(query: str) -> str:
     Properties on :Entity (and all subclasses):
       * id: string, unique lowercase ID (e.g., 'p2122', 'iso26262', 'ecu_etc_pedal_command', etc.)
       * display_name: string, human-readable name
-      * raw_text_content: string (only present on :DOCUMENT nodes, stores the parsed document text)
+      * raw_text_content: string (stores matching document text, spreadsheet rows, or narrative paragraphs)
 
     Relationship Types:
       * GOVERNED_BY: DOCUMENT is governed by another safety regulation, or SIGNAL/DTC_CODE is governed by a DOCUMENT.
       * MAPS_TO: SIGNAL maps to a HARDWARE_ID, or DTC_CODE maps to a SIGNAL/HARDWARE_ID.
       * REFERENCES: DOCUMENT references another DOCUMENT, or hardware references a signal.
       * CALIBRATES: Calibration signal or component calibration parameters.
+      * MENTIONED_IN: Entity node is mentioned in/defined in a DOCUMENT node.
 
     Query Formatting Rules:
     1. Match node IDs case-insensitively or lowercase them. E.g. use `WHERE e.id = 'p2122'` or `WHERE toLower(e.id) CONTAINS 'p2122'`.
@@ -121,20 +123,36 @@ def run_cypher_query(cypher: str) -> list:
                     for key, val in record.items():
                         # Format Node/Relationship/Path objects safely
                         if hasattr(val, "labels"):
-                            item[key] = {
+                            node_dict = {
                                 "id": val.get("id"),
                                 "label": val.get("label"),
                                 "display_name": val.get("display_name"),
                                 "labels": list(val.labels)
                             }
+                            # Merge custom properties
+                            for pk, pv in val.items():
+                                if pk != "embedding":
+                                    node_dict[pk] = pv
+                            item[key] = node_dict
                         elif hasattr(val, "type"):
                             item[key] = {
                                 "type": val.type,
                                 "properties": dict(val.items())
                             }
                         elif hasattr(val, "nodes"):
+                            path_nodes = []
+                            for n in val.nodes:
+                                n_dict = {
+                                    "id": n.get("id"),
+                                    "label": n.get("label"),
+                                    "display_name": n.get("display_name")
+                                }
+                                for pk, pv in n.items():
+                                    if pk != "embedding":
+                                        n_dict[pk] = pv
+                                path_nodes.append(n_dict)
                             item[key] = {
-                                "nodes": [{"id": n.get("id"), "label": n.get("label"), "display_name": n.get("display_name")} for n in val.nodes],
+                                "nodes": path_nodes,
                                 "relationships": [{"type": r.type, "properties": dict(r.items())} for r in val.relationships]
                             }
                         else:
@@ -170,6 +188,118 @@ def run_vector_search(query: str, limit: int = 5) -> list:
         print(f"Vector search execution failed: {e}")
         return []
 
+def run_keyword_search(query: str, limit: int = 5) -> list:
+    """
+    Searches for exact alphanumeric keywords/identifiers from the query inside Neo4j node properties.
+    """
+    print(f"Running keyword search for query: '{query}'...")
+    # Extract terms that look like codes, addresses, hex values, error codes, etc.
+    words = re.findall(r'[a-zA-Z0-9_\-\.]+', query)
+    keywords = []
+    for w in words:
+        w_strip = w.strip().strip(".,;:?!'\"()[]{}")
+        if len(w_strip) < 3:
+            continue
+        
+        has_digit = any(c.isdigit() for c in w_strip)
+        has_alpha = any(c.isalpha() for c in w_strip)
+        is_hex = w_strip.lower().startswith("0x")
+        has_separator = "-" in w_strip or "_" in w_strip
+        
+        if (is_hex or 
+            has_separator or 
+            (has_digit and has_alpha) or 
+            (has_digit and len(w_strip) >= 3)):
+            keywords.append(w_strip.lower())
+            
+    if not keywords:
+        return []
+        
+    print(f" -> Extracted keywords: {keywords}")
+    results = []
+    seen_ids = set()
+    
+    try:
+        with GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USERNAME, NEO4J_PASSWORD)) as driver:
+            with driver.session() as session:
+                for kw in keywords:
+                    cypher = """
+                    MATCH (e:Entity)
+                    WHERE toLower(e.id) CONTAINS $kw 
+                       OR toLower(e.display_name) CONTAINS $kw 
+                       OR toLower(e.raw_text_content) CONTAINS $kw
+                    RETURN e.id AS id, e.label AS label, e.display_name AS display_name, 
+                           e.raw_text_content AS text
+                    LIMIT $limit
+                    """
+                    res = session.run(cypher, kw=kw, limit=limit)
+                    for record in res:
+                        item = dict(record)
+                        if item["id"] not in seen_ids:
+                            seen_ids.add(item["id"])
+                            item["score"] = 1.0  # high confidence match
+                            results.append(item)
+    except Exception as e:
+        print(f"Keyword search execution failed: {e}")
+        
+    return results[:limit]
+
+def run_text_search(query: str, limit: int = 5) -> list:
+    """
+    Runs a word-overlap (TF-IDF style) sparse text search across all database nodes in Python.
+    """
+    print(f"Running text search for query: '{query}'...")
+    stopwords = {"according", "what", "is", "the", "for", "of", "to", "in", "and", "a", "an", "on", "at", "by", "with", "from"}
+    words = re.findall(r'[a-zA-Z0-9]+', query.lower())
+    query_terms = [w for w in words if len(w) >= 2 and w not in stopwords]
+    
+    if not query_terms:
+        return []
+        
+    results = []
+    try:
+        with GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USERNAME, NEO4J_PASSWORD)) as driver:
+            with driver.session() as session:
+                res = session.run("MATCH (n:Entity) RETURN n.id AS id, n.label AS label, n.display_name AS display_name, n.raw_text_content AS text")
+                nodes = [dict(record) for record in res]
+                
+                scored_nodes = []
+                for node in nodes:
+                    node_id = (node["id"] or "").lower()
+                    display_name = (node["display_name"] or "").lower()
+                    text = (node["text"] or "").lower()
+                    
+                    score = 0
+                    for term in query_terms:
+                        term_score = 0
+                        if term in node_id:
+                            term_score += 2.0
+                        if term in display_name:
+                            term_score += 2.0
+                        if term in text:
+                            term_score += 1.0
+                            term_score += min(5.0, text.count(term) * 0.1)
+                        
+                        score += term_score
+                        
+                    if score > 0.0:
+                        node["score"] = score
+                        scored_nodes.append(node)
+                        
+                scored_nodes.sort(key=lambda x: x["score"], reverse=True)
+                
+                # Normalize text search scores to be in [0, 1] range to combine with vector search scores
+                if scored_nodes:
+                    max_score = scored_nodes[0]["score"]
+                    for node in scored_nodes:
+                        node["score"] = 0.7 + (node["score"] / max_score) * 0.3
+                        
+                results = scored_nodes[:limit]
+    except Exception as e:
+        print(f"Text search execution failed: {e}")
+        
+    return results
+
 def synthesize_response(query: str, cypher_context: list, vector_context: list) -> str:
     """
     Compiles structural and semantic context and runs synthesis via Ollama.
@@ -184,7 +314,7 @@ def synthesize_response(query: str, cypher_context: list, vector_context: list) 
         context_str += "\n"
         
     if vector_context:
-        context_str += "--- SEMANTIC TEXT SEGMENTS (NEO4J VECTOR INDEX RESULTS) ---\n"
+        context_str += "--- SEMANTIC TEXT SEGMENTS (NEO4J HYBRID SEARCH RESULTS) ---\n"
         for item in vector_context:
             text_snippet = item.get("text", "")
             if text_snippet:
@@ -192,11 +322,11 @@ def synthesize_response(query: str, cypher_context: list, vector_context: list) 
             context_str += f"Entity: {item['display_name']} ({item['label']}, ID: {item['id']})\n"
             if text_snippet:
                 context_str += f"Content: {text_snippet}\n"
-            context_str += f"Similarity Score: {item['score']:.4f}\n\n"
+            context_str += f"Similarity Score: {item.get('score', 0.0):.4f}\n\n"
 
     system_prompt = """
     You are a professional automotive systems engineering and safety standard verification assistant.
-    Answer the user's query using the provided context containing Neo4j graph relationships (Cypher results) and semantic text segments (Vector results).
+    Answer the user's query using the provided context containing Neo4j graph relationships (Cypher results) and semantic text segments (Vector/Keyword results).
     
     Guidelines:
     1. Base all answers strictly on the context details. If the context does not contain enough information, state it clearly. Do not make up engineering details.
@@ -231,15 +361,40 @@ def query_pipeline(query: str) -> dict:
     cypher_results = []
     vector_results = []
     
+    # 1. Always run vector search
+    vector_results = run_vector_search(query)
+    
+    # 2. Always run keyword search for specific alphanumeric/hex codes
+    keyword_results = run_keyword_search(query)
+    
+    # 3. Always run text search for general words/document references
+    text_results = run_text_search(query)
+    
+    # 4. Merge vector, keyword, and text search results into vector_results
+    seen_ids = {r["id"] for r in vector_results}
+    
+    # Prioritize keyword and text results for hybrid merging
+    for r in keyword_results + text_results:
+        if r["id"] not in seen_ids:
+            vector_results.append(r)
+            seen_ids.add(r["id"])
+            
+    # Truncate semantic list to prevent exceeding LLM context
+    vector_results = vector_results[:6]
+    
+    # 5. Run Cypher query if intent matches CYPHER
     if intent == "CYPHER":
         cypher_query = generate_cypher(query)
         if cypher_query:
             cypher_results = run_cypher_query(cypher_query)
+            # Handle empty cypher results
+            if cypher_results and "error" in cypher_results[0]:
+                print(f" -> Cypher query failed: {cypher_results[0]['error']}")
+                cypher_results = []
         else:
-            print(" -> Cypher translation empty, falling back to vector search.")
-            vector_results = run_vector_search(query)
+            print(" -> Cypher translation empty.")
     else:
-        vector_results = run_vector_search(query)
+        print(" -> Vector routing selected.")
         
     final_response = synthesize_response(query, cypher_results, vector_results)
     

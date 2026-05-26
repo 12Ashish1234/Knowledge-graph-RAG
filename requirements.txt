@@ -5,3 +5,5 @@ pydantic
 pillow
 ollama
 neo4j
+flask
+flask-cors

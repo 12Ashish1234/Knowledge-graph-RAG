@@ -12,34 +12,94 @@ NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "password")
 OLLAMA_MODEL = "nomic-embed-text:latest"
 DATASET_DIRECTORY = "./nexus_production_scale_dataset"
 
-def find_matching_text(node_id: str, display_name: str, doc_texts: dict) -> str:
+def find_node_context(node_id: str, display_name: str, extracted_inventory: dict) -> tuple:
     """
-    Fuzzily matches a DOCUMENT node's ID or display name to the parsed text of
-    one of the source files in the inventory.
+    Finds matching rows or paragraphs for a given node in the extracted inventory.
+    Returns:
+        - formatted_context: a concatenated string of matches
+        - doc_node_ids: a list of document node candidate IDs (lowercased) where match was found
     """
-    n_id = node_id.lower().replace("_", "").replace("-", "").replace(".", "")
-    n_disp = display_name.lower().replace("_", "").replace("-", "").replace(".", "")
+    n_id = node_id.lower().strip()
+    n_disp = display_name.lower().strip()
     
-    # 1. Check direct matches/prefixes with filenames
-    for fname, text in doc_texts.items():
+    n_id_norm = n_id.replace("_", "").replace("-", "").replace(".", "")
+    n_disp_norm = n_disp.replace("_", "").replace("-", "").replace(".", "")
+    
+    matches = []
+    doc_node_ids = set()
+    
+    for fname, doc in extracted_inventory.items():
+        # Check sheet rows
+        for sheet_name, grid in doc.tabular_data.items():
+            sh_norm = sheet_name.lower().replace("_", "").replace("-", "").replace(".", "")
+            
+            # Check if this node is the sheet itself
+            if n_id_norm == sh_norm or n_disp_norm == sh_norm:
+                sheet_text = f"Sheet '{sheet_name}' data stream:\n" + "\n".join([" | ".join([str(c).strip() if c is not None else "" for c in row]) for row in grid])
+                matches.append(sheet_text)
+                doc_node_ids.add(sheet_name.lower())
+                continue
+                
+            # Check individual rows
+            for row in grid:
+                row_str_list = [str(cell).strip() for cell in row if cell is not None]
+                row_lower = [c.lower().replace("_", "").replace("-", "").replace(".", "") for c in row_str_list]
+                
+                # Check for match in row cells
+                has_match = False
+                for cell in row_lower:
+                    if n_id_norm == cell or n_disp_norm == cell or n_id_norm in cell or n_disp_norm in cell:
+                        has_match = True
+                        break
+                        
+                if has_match:
+                    matches.append(f"Row from sheet '{sheet_name}' (file '{fname}'): " + " | ".join(row_str_list))
+                    doc_node_ids.add(sheet_name.lower())
+                    
+        # Check narrative paragraphs
+        paragraphs = doc.raw_text_content.split("\n")
+        fn_no_ext = os.path.splitext(fname.lower())[0]
         fn_norm = fname.lower().replace("_", "").replace("-", "").replace(".", "")
-        fn_no_ext = os.path.splitext(fname.lower())[0].replace("_", "").replace("-", "").replace(".", "")
+        fn_no_ext_norm = fn_no_ext.replace("_", "").replace("-", "").replace(".", "")
         
-        if n_id == fn_norm or n_id == fn_no_ext or fn_no_ext.startswith(n_id) or n_id.startswith(fn_no_ext):
-            return text
+        # Check if node represents the file itself
+        if n_id_norm == fn_norm or n_id_norm == fn_no_ext_norm or fn_no_ext_norm.startswith(n_id_norm) or n_id_norm.startswith(fn_no_ext_norm):
+            matches.append(doc.raw_text_content)
+            doc_node_ids.add(fn_no_ext)
+            continue
+            
+        for para in paragraphs:
+            para_strip = para.strip()
+            if not para_strip:
+                continue
+            para_lower = para_strip.lower()
+            if n_id in para_lower or n_disp in para_lower:
+                # Avoid adding sheet data streams twice if they are part of raw_text_content
+                if "data stream:" in para_lower or " | " in para_lower:
+                    continue
+                matches.append(f"Paragraph from file '{fname}': {para_strip}")
+                doc_node_ids.add(fn_no_ext)
+                
+    if not matches:
+        return "", []
+        
+    unique_matches = []
+    seen = set()
+    for m in matches:
+        if m not in seen:
+            unique_matches.append(m)
+            seen.add(m)
+            
+    return "\n".join(unique_matches), list(doc_node_ids)
 
-    # 2. Check if the node ID is explicitly mentioned in any document text (e.g. sheet or message name)
-    for fname, text in doc_texts.items():
-        if node_id in text or display_name in text:
-            return text
-
-    # 3. Normalized substring fallback search
-    for fname, text in doc_texts.items():
-        text_norm = text.lower().replace("_", "").replace("-", "").replace(".", "")
-        if n_id in text_norm or n_disp in text_norm:
-            return text
-
-    return ""
+def find_matching_doc_node(doc_id: str, existing_docs: list) -> str:
+    """Normalizes and matches doc_id to an existing DOCUMENT node ID."""
+    doc_id_norm = doc_id.lower().replace("_", "").replace("-", "").replace(".", "")
+    for existing in existing_docs:
+        ex_norm = existing.lower().replace("_", "").replace("-", "").replace(".", "")
+        if doc_id_norm == ex_norm or ex_norm.startswith(doc_id_norm) or doc_id_norm.startswith(ex_norm):
+            return existing
+    return None
 
 def run_hybrid_indexing():
     print(f"Connecting to Neo4j database at: {NEO4J_URI}")
@@ -83,39 +143,46 @@ def run_hybrid_indexing():
             print(f"Parsing document library at: {DATASET_DIRECTORY}...")
             parser_engine = CloudNexusIngestionEngine(sandbox_path=DATASET_DIRECTORY)
             extracted_inventory = parser_engine.parse_all()
-            
-            # Map of document file names to their raw parsed text content
-            doc_texts = {}
-            for file_name, doc in extracted_inventory.items():
-                doc_texts[file_name] = doc.raw_text_content
-                print(f" -> Parsed document text for: {file_name} ({len(doc.raw_text_content)} chars)")
 
             # 3. Retrieve all nodes to compute embeddings and update properties
             with driver.session() as session:
-                print("Retrieving entities from database...")
+                print("Retrieving entities and document nodes from database...")
+                # Fetch all DOCUMENT IDs for linking
+                doc_result = session.run("MATCH (d:DOCUMENT) RETURN d.id AS id")
+                existing_docs = [record["id"] for record in doc_result]
+                
+                # Fetch all Entity nodes
                 result = session.run("MATCH (e:Entity) RETURN e.id AS id, e.label AS label, e.display_name AS display_name")
                 nodes = [dict(record) for record in result]
                 
-                print(f"Generating embeddings for {len(nodes)} nodes using local Ollama model '{OLLAMA_MODEL}'...")
+                print(f"Generating matched text and embeddings for {len(nodes)} nodes...")
                 for idx, node in enumerate(nodes):
                     node_id = node["id"]
                     label = node["label"]
                     display_name = node["display_name"]
                     
-                    # Determine text to vectorize and set properties
-                    if label == "DOCUMENT":
-                        raw_text = find_matching_text(node_id, display_name, doc_texts)
-                        if raw_text:
-                            embed_text = f"Document: {display_name}. Content: {raw_text}"
-                            # Save raw_text_content property to the node (always store full content)
-                            session.run(
-                                "MATCH (e:Entity {id: $id}) SET e.raw_text_content = $text",
-                                id=node_id, text=raw_text
-                            )
-                        else:
-                            embed_text = f"Document: {display_name} (ID: {node_id})"
+                    # Unified matching context
+                    raw_text, doc_node_ids = find_node_context(node_id, display_name, extracted_inventory)
+                    
+                    if raw_text:
+                        # Save raw_text_content on the node
+                        session.run(
+                            "MATCH (e:Entity {id: $id}) SET e.raw_text_content = $text",
+                            id=node_id, text=raw_text
+                        )
+                        embed_text = f"{label}: {display_name} (ID: {node_id}). Context: {raw_text}"
                     else:
                         embed_text = f"{label}: {display_name} (ID: {node_id})"
+                        
+                    # Create MENTIONED_IN connections
+                    for d_id in doc_node_ids:
+                        matched_doc_id = find_matching_doc_node(d_id, existing_docs)
+                        if matched_doc_id and matched_doc_id != node_id:
+                            session.run("""
+                            MATCH (source:Entity {id: $source_id})
+                            MATCH (target:DOCUMENT {id: $target_id})
+                            MERGE (source)-[:MENTIONED_IN]->(target)
+                            """, source_id=node_id, target_id=matched_doc_id)
                     
                     # Truncate text context to prevent exceeding Ollama's nomic-embed-text token context limit (~2048 tokens)
                     if len(embed_text) > 5000:
