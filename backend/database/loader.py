@@ -3,11 +3,7 @@ import json
 import sys
 from typing import Dict, Any
 from neo4j import GraphDatabase
-
-# Neo4j connection configurations from environment variables or defaults
-NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
-NEO4J_USERNAME = os.getenv("NEO4J_USERNAME", "neo4j")
-NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "password")
+from backend.config import NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD, BLUEPRINT_PATH
 
 def ingest_blueprint(blueprint_path: str):
     """
@@ -58,8 +54,8 @@ def ingest_blueprint(blueprint_path: str):
             print("Successfully connected to Neo4j database.")
 
             with driver.session() as session:
-                # Clear existing nodes of label Entity and relationships (Optional for clean run)
-                print("Clearing existing Entity nodes and connections from the database...")
+                # Clear existing nodes of label Entity and relationships
+                print("Clearing existing Entity nodes and connections from database...")
                 session.run("MATCH (n:Entity) DETACH DELETE n")
 
                 # Ingest Nodes
@@ -94,9 +90,7 @@ def ingest_blueprint(blueprint_path: str):
 
     except Exception as e:
         print(f"\nError: Database operations failed: {e}")
-        print("Ensure Neo4j is running and environment credentials are correct.")
         sys.exit(1)
 
 if __name__ == "__main__":
-    blueprint_file = "cloud_graph_blueprint.json"
-    ingest_blueprint(blueprint_file)
+    ingest_blueprint(BLUEPRINT_PATH)

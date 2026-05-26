@@ -2,7 +2,7 @@ import os
 import fitz  # PyMuPDF
 import openpyxl
 from docx import Document
-from models import ExtractedDocument
+from backend.core.models import ExtractedDocument
 from typing import Dict, List, Any
 
 class CloudNexusIngestionEngine:

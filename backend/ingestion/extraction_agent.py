@@ -1,6 +1,7 @@
 import json
-from graph_models import ExtractedGraphSubset
-from models import ExtractedDocument
+from backend.core.graph_models import ExtractedGraphSubset
+from backend.core.models import ExtractedDocument
+from backend.config import GENERATOR_MODEL
 from typing import Dict
 
 # Import Ollama chat client
@@ -8,8 +9,8 @@ from ollama import chat
 
 class CloudGraphExtractionAgent:
     def __init__(self):
-        # Configure the local Ollama model
-        self.model_name = "gemma4:31b-cloud"
+        # Configure the local Ollama model from central config
+        self.model_name = GENERATOR_MODEL
 
     def extract_connections_from_doc(self, doc: ExtractedDocument) -> ExtractedGraphSubset:
         """Sends clean document layouts directly to the cloud model for relationship schema validation."""

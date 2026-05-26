@@ -2,15 +2,10 @@ import os
 import sys
 import ollama
 from neo4j import GraphDatabase
-from parser import CloudNexusIngestionEngine
+from backend.ingestion.parser import CloudNexusIngestionEngine
+from backend.config import NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD, EMBEDDING_MODEL, DATASET_DIRECTORY
 
-# Database connection credentials from environment variables or defaults
-NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
-NEO4J_USERNAME = os.getenv("NEO4J_USERNAME", "neo4j")
-NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "password")
-
-OLLAMA_MODEL = "nomic-embed-text:latest"
-DATASET_DIRECTORY = "./nexus_production_scale_dataset"
+OLLAMA_MODEL = EMBEDDING_MODEL
 
 def find_node_context(node_id: str, display_name: str, extracted_inventory: dict) -> tuple:
     """
@@ -126,7 +121,7 @@ def run_hybrid_indexing():
                 FOR (e:Entity) ON (e.display_name)
                 """)
                 
-                # Vector index on Entity.embedding (nomic-embed-text is 768-dimensional, cosine similarity)
+                # Vector index on Entity.embedding (cosine similarity)
                 session.run("""
                 CREATE VECTOR INDEX entity_embeddings IF NOT EXISTS
                 FOR (e:Entity) ON (e.embedding)
@@ -184,7 +179,7 @@ def run_hybrid_indexing():
                             MERGE (source)-[:MENTIONED_IN]->(target)
                             """, source_id=node_id, target_id=matched_doc_id)
                     
-                    # Truncate text context to prevent exceeding Ollama's nomic-embed-text token context limit (~2048 tokens)
+                    # Truncate text context to prevent exceeding Ollama's token context limit
                     if len(embed_text) > 5000:
                         embed_text = embed_text[:5000]
                     

@@ -94,7 +94,7 @@ export default function Home() {
     {
       role: 'assistant',
       content: 'Hello! I am your Automotive Requirements GraphRAG Assistant. Ask me questions about signals, DTC codes, safety standards, or hardware configurations.',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      timestamp: ''
     }
   ]);
   const [input, setInput] = useState('');
@@ -103,6 +103,18 @@ export default function Home() {
   const [apiConnected, setApiConnected] = useState(false);
   
   const chatEndRef = useRef(null);
+
+  // Fix hydration mismatch by setting initial timestamp on client
+  useEffect(() => {
+    setMessages(prev => {
+      if (prev.length > 0 && !prev[0].timestamp) {
+        const newMessages = [...prev];
+        newMessages[0].timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return newMessages;
+      }
+      return prev;
+    });
+  }, []);
 
   // Check backend server health status on load
   useEffect(() => {
@@ -285,8 +297,10 @@ export default function Home() {
                   <ListItemText 
                     primary={preset.label} 
                     secondary={preset.query} 
-                    primaryTypographyProps={{ variant: 'body2', fontWeight: 'medium' }}
-                    secondaryTypographyProps={{ variant: 'caption', noWrap: true, color: 'text.secondary' }}
+                    slotProps={{
+                      primaryTypography: { variant: 'body2', fontWeight: 'medium' },
+                      secondaryTypography: { variant: 'caption', noWrap: true, color: 'text.secondary' }
+                    }}
                   />
                 </ListItemButton>
               </ListItem>
@@ -294,7 +308,7 @@ export default function Home() {
           </List>
 
           <Box sx={{ p: 2, borderTop: '1px solid #334155', bgcolor: '#080c14' }}>
-            <Stack direction="row" spacing={1.5} alignItems="center">
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
               {apiConnected ? (
                 <>
                   <CheckedIcon color="success" fontSize="small" />
@@ -510,7 +524,7 @@ export default function Home() {
                             bgcolor: 'background.default'
                           }}
                         >
-                          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
+                          <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                             <Typography variant="caption" fontWeight="bold" color="primary.light">
                               {item.display_name}
                             </Typography>

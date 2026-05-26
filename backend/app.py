@@ -1,7 +1,7 @@
 import os
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from agent_retrieval import query_pipeline
+from backend.retrieval.agent import query_pipeline
 
 app = Flask(__name__)
 

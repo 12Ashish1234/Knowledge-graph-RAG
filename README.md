@@ -2,42 +2,50 @@
 
 ## 📌 Project Overview & Requirement Context
 
-In the automotive and embedded systems engineering domains, extracting actionable requirements from stakeholder documentation is an arduous, error-prone manual process. System specifications are rarely contained in a single monolithic document; instead, they are delivered as highly uncoordinated, unstructured multi-file packages containing word documents (`.docx`), multi-sheet technical workbooks (`.xlsx`), complex data specification protocols (`.pdf`), and control-loop architectural diagrams.
+In the automotive and embedded systems engineering domains, extracting actionable requirements from stakeholder documentation is an arduous, error-prone manual process. System specifications are rarely contained in a single monolithic document; instead, they are delivered as highly uncoordinated, unstructured multi-file packages containing Word documents (`.docx`), multi-sheet technical workbooks (`.xlsx`), complex safety compliance protocols (`.pdf`), and control-loop architectural diagrams.
 
 ### The Problem
 
-*   **Interconnected Webs:** Documents within a single vendor's package heavily reference one another (e.g., a cell in an asset sheet points to a line item in a communication frame map, which is governed by a functional safety threshold in a PDF specification).
+*   **Interconnected Webs:** Documents within a single vendor's package reference one another (e.g., a cell in an asset matrix sheet points to a line item in a communication frame map, which is governed by a functional safety threshold in a PDF specification).
 *   **Unstructured Inconsistencies:** No two vendors follow the same structure. Text, tabular matrices, and visual diagrams layout specifications vary fundamentally across packages.
-*   **Traditional RAG Limitations:** Standard Retrieval-Augmented Generation (RAG) splits text into distinct chunks and dumps them into traditional vector databases. This process strips out the structural edges and multi-hop dependency paths, preventing AI assistants from accurately tracing systemic impact analysis (e.g., *"If this sensor calibration constant changes, what network message signals are corrupted?"*).
+*   **Traditional RAG Limitations:** Standard Retrieval-Augmented Generation (RAG) splits text into flat chunks and dumps them into traditional vector databases. This process strips out structural edges and multi-hop dependency paths, preventing AI assistants from accurately tracing systemic impact analysis (e.g., *"If this sensor calibration constant changes, what network message signals are corrupted?"*).
 
 ### The Solution
 
-This application builds a hybrid architecture combining Layout-Aware Multi-Document Parsing, a local/cloud-based Multimodal Relationship Extraction Agent Framework, and an underlying Knowledge Graph Structure (GraphRAG). By transforming a collection of unstructured engineering files into a highly connected schema of Nodes (Entities) and Edges (Relationships), the system can traverse multi-hop paths to provide absolute contextual intelligence to an AI assistant.
+This application builds a hybrid architecture combining Layout-Aware Multi-Document Ingestion, a local Multimodal Relationship Extraction Agent, an active Graph Database (Neo4j), and a multi-channel Dense + Sparse Hybrid Search Retrieval Engine. By transforming unstructured engineering files into a highly connected schema of Nodes (Entities) and Edges (Relationships), the system can traverse multi-hop paths to provide absolute contextual intelligence to an interactive AI web assistant.
 
 ---
 
 ## 🛠 Project Blueprint Architecture
 
 ```text
-[Vendor Document Sandbox] 
-       │
-       ▼
- 1. Layout Parsing Layer (CloudNexusIngestionEngine)
-       │ ──► Extracts Text Narratives
-       │ ──► Unpacks Spreadsheet Sheets to Coordinate Matrices
-       ▼
- 2. Relationship Discovery Layer (CloudGraphExtractionAgent)
-       │ ──► Feeds Contextual Tokens to Ollama (Gemma model)
-       │ ──► Detects Implicit and Explicit Functional Edges
-       ▼
- 3. Graph Validation Layer ──► Persists `cloud_graph_blueprint.json` Manifest
+       [Unstructured Sandbox Dataset] 
+                     │
+                     ▼
+ 1. Layout Ingestion Layer (CloudNexusIngestionEngine in backend/ingestion/parser.py)
+                     │ ──► Parses tables/paragraphs preserving geometry
+                     ▼
+ 2. Relationship Discovery Layer (CloudGraphExtractionAgent in backend/ingestion/extraction_agent.py)
+                     │ ──► Triggers Ollama (Gemma model) to extract graph blueprint JSON
+                     ▼
+ 3. Graph Database Load (backend/database/loader.py)
+                     │ ──► Ingests nodes and edges to Neo4j
+                     ▼
+ 4. Unified Indexing Layer (backend/database/indexer.py)
+                     │ ──► Extracts row-level context matches & MENTIONED_IN relations
+                     │ ──► Generates local 768-dim nomic vector embeddings
+                     ▼
+ 5. Hybrid Retrieval Orchestrator (backend/retrieval/agent.py)
+                     │ ──► Routes search via Vector (Dense) + Keyword/Text (Sparse) + Cypher (Path)
+                     ▼
+ 6. API Server (backend/app.py) & Web Demo Dashboard (frontend/ src/app/page.js)
 ```
 
 ---
 
 ## 📁 Repository Directory Structure & File Modules
 
-Below is the directory map layout for the workspace root, along with an explanation of what each script handles in the ingestion pipeline:
+Below is the directory map layout for the workspace root, along with an explanation of what each module handles:
 
 ```text
 Knowledge-Graph/
@@ -47,30 +55,39 @@ Knowledge-Graph/
 │   ├── ISO26262_ETC_Compliance_Amd.pdf
 │   ├── Nexus_ETC_Software_SOW_2026.pdf
 │   └── Nexus_Mstr_Sys_Specs_ETC_v4.2.docx
-├── models.py                          # Intermediate Pydantic data structures
-├── graph_models.py                    # Knowledge Graph contract schema
-├── parser.py                          # Layout-aware extraction engine
-├── extraction_agent.py                # Relation modeling agent using Ollama
-├── main.py                            # Execution orchestrator entry point
-├── requirements.txt                   # Dependency requirements list
+├── frontend/                          # Material UI Next.js Web Frontend
+│   └── src/app/page.js                # Core dashboard and relational inspector UI
+├── backend/                           # Restructured Python Backend Package
+│   ├── __init__.py
+│   ├── app.py                         # Flask REST API server mapping API requests
+│   ├── config.py                      # Central configurations (credentials, models, paths)
+│   ├── core/                          # Core Data Validation Models
+│   │   ├── __init__.py
+│   │   ├── models.py                  # Pydantic schema for parsed document payloads
+│   │   └── graph_models.py            # Pydantic schema for Graph nodes & edges
+│   ├── ingestion/                     # Parsing and Extraction Package
+│   │   ├── __init__.py
+│   │   ├── parser.py                  # Layout-aware extraction engine
+│   │   ├── extraction_agent.py        # Relation discovery agent using Ollama
+│   │   └── builder.py                 # Compiles layout parsing into JSON blueprint manifest
+│   ├── database/                      # DB Loaders and Indexers Package
+│   │   ├── __init__.py
+│   │   ├── loader.py                  # Handles loading the JSON blueprint into Neo4j
+│   │   └── indexer.py                 # Rebuilds indices, maps row contexts, and embeds text
+│   └── retrieval/                     # Search Orchestration Package
+│       ├── __init__.py
+│       └── agent.py                   # Multi-channel hybrid retriever and CLI
+├── requirements.txt                   # Backend Python requirements list
 └── README.md                          # Project overview and instruction guide
 ```
-
-### Module Descriptions
-
-*   [models.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/models.py) (Ingestion Intermediate Models): Contains the core data schemas using Pydantic ([ExtractedDocument](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/models.py#L4)). It structuralizes the output of Step 1 by separating raw narrative prose text from mapped 2D coordinate lists (`tabular_data`), ensuring layout tables are cleanly grouped by sheet name.
-*   [graph_models.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/graph_models.py) (Knowledge Graph Contract Spec): Defines the strict mathematical layout for the finalized output graph. It forces the model to categorize elements into specific node classifications ([EntityNode](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/graph_models.py#L4): `DOCUMENT`, `SIGNAL`, `HARDWARE_ID`, or `DTC_CODE`) and directional tracking relationships ([RelationshipEdge](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/graph_models.py#L9): `REFERENCES`, `MAPS_TO`, `CALIBRATES`, or `GOVERNED_BY`).
-*   [parser.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/parser.py) (Layout & Structural Parsing Engine): Houses the multi-format reading engine ([CloudNexusIngestionEngine](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/parser.py#L8)). It scans the sandbox and leverages low-level file parsers (`openpyxl`, `python-docx`, `pymupdf`) to dissect data vectors without losing their spatial cell geometry.
-*   [extraction_agent.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/extraction_agent.py) (Relationship Discovery Engine): Communicates with the Ollama model instance ([CloudGraphExtractionAgent](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/extraction_agent.py#L9)). It acts as an automotive systems tool, passing the extracted data matrix sheets and text to the model to output clean graph entities.
-*   [main.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/main.py) (Pipeline Execution Orchestrator): The primary automation entry point. It boots up the parser engine, tracks file processing logs, handles memory routing to the relationship loops, and packages the complete extracted schema into a single document manifest file.
 
 ---
 
 ## 🔑 Crucial Notes About the Implementation
 
-1.  **System Filtering:** The [parser.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/parser.py) loop contains custom checks to drop temporary runtime lock files (e.g., hidden backup files beginning with `.~lock.`). This prevents file-read conflicts if you have the spreadsheet sheets open in LibreOffice or Microsoft Excel during execution.
-2.  **Text Flattening vs. Structural Integrity:** Spreadsheet sheets are converted to standard lists-of-lists arrays (`tabular_data`) so cell relationships are preserved for the agent, while simultaneously appended as pipe-delimited strings (`|`) to the document's main text block to maximize downstream embedding search matching.
-3.  **Deterministic Graph Constraints:** The Ollama model configuration sets the temperature parameter to a rigid `0.1` and uses Pydantic validation rules. This keeps model reasoning highly structured, prevents hallucinations, and enforces clean JSON output.
+1.  **Dense + Sparse Hybrid Search Retrieval**: By running vector similarity (dense capture), exact regex alphanumeric lookup (sparse identifiers like CAN ID `0x100` or Asset `HW-NODE-012`), and term-overlap keyword searches concurrently, the retrieval orchestrator ensures precise requirements and general guidelines are captured without context dilution.
+2.  **Row-Level Specificity**: Spreadsheets are parsed and indexed at the row level. Instead of storing a large workbook as a single massive text chunk, individual rows are mapped to relevant nodes as properties.
+3.  **Deterministic Local Guardrails**: The pipeline operates entirely offline using local Ollama endpoints (Gemma 4 and Nomic Embeddings) and a local Neo4j Docker database, keeping intellectual property secure and responses cost-efficient.
 
 ---
 
@@ -78,55 +95,71 @@ Knowledge-Graph/
 
 ### Prerequisites
 
-Ensure you are using Python 3.10+ and have the Ollama service running locally with the `gemma4:31b-cloud` model pulled:
+#### 1. Ollama Models Setup
+Ensure Ollama is running locally and has the required models pulled:
 ```bash
 ollama pull gemma4:31b-cloud
+ollama pull nomic-embed-text:latest
 ```
+
+#### 2. Neo4j Database Setup (via Docker)
+Start the Neo4j database container locally with default credentials (`neo4j/password`) by running:
+```bash
+docker run \
+    -d \
+    --name neo4j-graphrag \
+    -p 7474:7474 -p 7687:7687 \
+    -e NEO4J_AUTH=neo4j/password \
+    -e NEO4J_PLUGINS='["apoc"]' \
+    neo4j:5.20.0
+```
+This binds:
+* **Bolt Connection**: `bolt://localhost:7687` (interfaced by our backend loader and query scripts)
+* **Neo4j Browser GUI**: `http://localhost:7474` (open this in your browser to interactively query and visualize nodes and paths with user: `neo4j` / pass: `password`)
+
 
 ### Step 1: Install Dependencies
 
-Open your project directory in your terminal and install the extraction utility frameworks:
+Install the backend Python dependencies:
 ```bash
-uv pip install -r requirements.txt
+.venv/bin/pip install -r requirements.txt
 ```
 
-### Step 2: Place the Production Testing Dataset
-
-Place your production-scale dataset directory (`nexus_production_scale_dataset/`) containing the 5 comprehensive engineering documents into the workspace root folder.
-
-### Step 3: Run the Application Pipeline
-
-Execute the main script to kick off layout parsing and relationship extraction:
+Install frontend Node dependencies:
 ```bash
-python main.py
+cd frontend && npm install
+cd ..
 ```
 
-### Step 4: Verify the Graph Output
+### Step 2: Build and Index the Graph
 
-When the program finishes processing, it will write a unified graph blueprint to your root directory: `cloud_graph_blueprint.json`. Open this file to ensure your extracted entities are clean:
+Run all commands from the root directory of the project using the standard python module execution (`-m` flag) to ensure imports resolve correctly:
 
-```json
-{
-  "nodes": [
-    {
-      "id": "p2122",
-      "label": "DTC_CODE",
-      "display_name": "P2122 - Accelerator Pedal Fault"
-    }
-  ],
-  "edges": [
-    {
-      "source": "nexus_etc_software_sow_2026.pdf",
-      "target": "p2122",
-      "type": "GOVERNED_BY",
-      "context": "Section 3 table configures severe mitigation strategies for P2122."
-    }
-  ]
-}
-```
+1. Compile the architectural manifest:
+   ```bash
+   .venv/bin/python -m backend.ingestion.builder
+   ```
+2. Persist the blueprint into Neo4j:
+   ```bash
+   .venv/bin/python -m backend.database.loader
+   ```
+3. Generate row-level contexts, links, and vector embeddings:
+   ```bash
+   .venv/bin/python -m backend.database.indexer
+   ```
 
----
+### Step 3: Run the Web Application
 
-## ➔ Immediate Next Steps
+1. Start the Flask API server:
+   ```bash
+   .venv/bin/python -m backend.app
+   ```
+   *Binds to port http://localhost:5000*
 
-Once your `cloud_graph_blueprint.json` outputs successfully, the system is primed for **Step 3: Graph Database Persistence & GraphRAG Chat Retrieval Queries** using systems like Neo4j to execute advanced multi-hop entity resolution!
+2. Start the Next.js Dev server:
+   ```bash
+   cd frontend && npm run dev
+   ```
+   *Binds to port http://localhost:3000*
+
+3. Open **[http://localhost:3000](http://localhost:3000)** in your web browser. Type your queries (e.g. asking about `HW-NODE-012` vendor, message ID `0x100` byte order, or SOW execution bounds) and check the **Relational Inspector** panel to see the live graph-traversal execution logs under the hood!
