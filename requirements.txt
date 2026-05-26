@@ -1,0 +1,7 @@
+openpyxl
+python-docx
+pymupdf
+pydantic
+pillow
+ollama
+neo4j
