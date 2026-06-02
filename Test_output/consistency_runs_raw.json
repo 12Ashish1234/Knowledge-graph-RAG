@@ -5,38 +5,38 @@
     "runs": [
       {
         "run": 1,
-        "duration_seconds": 3.734060049057007,
+        "duration_seconds": 6.774499893188477,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (hw:Entity)-[r]-(target:Entity) WHERE toLower(hw.id) CONTAINS 'hw_node_012' RETURN hw, r, target",
-        "response": "For Asset ID **HW-NODE-012** (Electronic Sub-Module Category 12), the details are as follows:\n\n*   **Target Pin Layout Address:** `MCU_PAD_G01_P02`\n*   **Primary Vendor Sourcing:** Nexus Sourced"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'hw_node_012' RETURN source, r, target",
+        "response": "For Asset ID **HW-NODE-012**, the requested details are as follows:\n\n| Asset ID | Target Pin Layout Address | Primary Vendor Sourcing |\n| :--- | :--- | :--- |\n| **HW-NODE-012** | MCU_PAD_G01_P02 | Nexus Sourced |"
       },
       {
         "run": 2,
-        "duration_seconds": 3.6834208965301514,
+        "duration_seconds": 5.77908730506897,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (hw:Entity)-[r]-(target:Entity) WHERE toLower(hw.id) CONTAINS 'hw_node_012' RETURN hw, r, target",
-        "response": "For Asset ID **HW-NODE-012** (Electronic Sub-Module Category 12), the details are as follows:\n\n*   **Target Pin Layout Address:** `MCU_PAD_G01_P02`\n*   **Primary Vendor Sourcing:** Nexus Sourced"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'hw_node_012' RETURN source, r, target",
+        "response": "For Asset ID **HW-NODE-012**, the requested details are as follows:\n\n| Asset ID | Target Pin Layout Address | Primary Vendor Sourcing |\n| :--- | :--- | :--- |\n| **HW-NODE-012** | MCU_PAD_G01_P02 | Nexus Sourced |"
       },
       {
         "run": 3,
-        "duration_seconds": 2.810979127883911,
+        "duration_seconds": 5.278970956802368,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (hw:Entity)-[r]-(target:Entity) WHERE toLower(hw.id) CONTAINS 'hw_node_012' RETURN hw, r, target",
-        "response": "For Asset ID **HW-NODE-012** (Electronic Sub-Module Category 12), the details are as follows:\n\n*   **Target Pin Layout Address:** `MCU_PAD_G01_P02`\n*   **Primary Vendor Sourcing:** Nexus Sourced"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'hw_node_012' RETURN source, r, target",
+        "response": "For Asset ID **HW-NODE-012**, the requested details are as follows:\n\n| Asset ID | Target Pin Layout Address | Primary Vendor Sourcing |\n| :--- | :--- | :--- |\n| **HW-NODE-012** | MCU_PAD_G01_P02 | Nexus Sourced |"
       },
       {
         "run": 4,
-        "duration_seconds": 19.9241840839386,
+        "duration_seconds": 11.87825608253479,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (hw:Entity)-[r]-(target:Entity) WHERE toLower(hw.id) CONTAINS 'hw_node_012' RETURN hw, r, target",
-        "response": "For Asset ID **HW-NODE-012** (Electronic Sub-Module Category 12), the details are as follows:\n\n*   **Target Pin Layout Address:** `MCU_PAD_G01_P02`\n*   **Primary Vendor Sourcing:** Nexus Sourced\n\nThis information is sourced from the **Asset Register** (contained within the file `ETC_Component_and_Sensor_Matrix.xlsx`)."
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'hw_node_012' RETURN source, r, target",
+        "response": "For Asset ID **HW-NODE-012**, the details are as follows:\n\n| Attribute | Detail |\n| :--- | :--- |\n| **Target Pin Layout Address** | MCU_PAD_G01_P02 |\n| **Primary Vendor Sourcing** | Nexus Sourced |"
       },
       {
         "run": 5,
-        "duration_seconds": 8.229497194290161,
+        "duration_seconds": 5.82902193069458,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (hw:Entity)-[r]-(target:Entity) WHERE toLower(hw.id) CONTAINS 'hw_node_012' RETURN hw, r, target",
-        "response": "For Asset ID **HW-NODE-012** (Electronic Sub-Module Category 12), the details are as follows:\n\n*   **Target Pin Layout Address:** `MCU_PAD_G01_P02`\n*   **Primary Vendor Sourcing:** Nexus Sourced"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'hw_node_012' RETURN source, r, target",
+        "response": "For Asset ID **HW-NODE-012**, the requested details are as follows:\n\n| Asset ID | Target Pin Layout Address | Primary Vendor Sourcing |\n| :--- | :--- | :--- |\n| **HW-NODE-012** | MCU_PAD_G01_P02 | Nexus Sourced |"
       }
     ]
   },
@@ -46,38 +46,38 @@
     "runs": [
       {
         "run": 1,
-        "duration_seconds": 10.406286239624023,
+        "duration_seconds": 14.753123760223389,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (m:Entity)-[r]-(target:Entity) WHERE toLower(m.id) CONTAINS '0x100' OR toLower(m.display_name) CONTAINS '0x100' RETURN m, r, target",
-        "response": "Based on the provided CAN Matrix data, the configuration for CAN message ID **0x100** is as follows:\n\n*   **Message Name:** `ECU_ETC_Pedal_Command`\n*   **Byte Order:** Intel\n\nBecause this message contains multiple signals, the **bit length** varies by signal:\n\n| Signal Name | Bit Length |\n| :--- | :--- |\n| `ETC_AccelPedal_Pos_Valid` | 2 bits |\n| `ETC_AccelPedal_Track1_Raw` | 12 bits |\n| `ETC_AccelPedal_Track2_Raw` | 12 bits |\n| `ETC_Driver_Demand_Torque` | 16 bits |"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity)\nWHERE toLower(source.id) CONTAINS '0x100'\nRETURN source, r, target",
+        "response": "For CAN message ID **0x100**, the configuration details are as follows:\n\n*   **Message Name:** `ECU_ETC_Pedal_Command`\n*   **Byte Order:** Intel\n\nThe message contains multiple signals with the following bit lengths:\n\n| Signal Name | Bit Length |\n| :--- | :--- |\n| `ETC_AccelPedal_Pos_Valid` | 2 |\n| `ETC_AccelPedal_Track1_Raw` | 12 |\n| `ETC_AccelPedal_Track2_Raw` | 12 |\n| `ETC_Driver_Demand_Torque` | 16 |"
       },
       {
         "run": 2,
-        "duration_seconds": 3.9935669898986816,
+        "duration_seconds": 6.405033826828003,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (m:Entity)-[r]-(target:Entity) WHERE toLower(m.id) CONTAINS '0x100' RETURN m, r, target",
-        "response": "For CAN message ID **0x100**, the configuration details are as follows:\n\n*   **Message Name:** `ECU_ETC_Pedal_Command`\n*   **Byte Order:** Intel\n\nBecause this message contains multiple signals, the **bit length** varies by signal:\n\n| Signal Name | Bit Length |\n| :--- | :--- |\n| `ETC_AccelPedal_Pos_Valid` | 2 bits |\n| `ETC_AccelPedal_Track1_Raw` | 12 bits |\n| `ETC_AccelPedal_Track2_Raw` | 12 bits |\n| `ETC_Driver_Demand_Torque` | 16 bits |"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS '0x100' RETURN source, r, target",
+        "response": "For CAN message ID **0x100**, the configuration details are as follows:\n\n*   **Message Name:** ECU_ETC_Pedal_Command\n*   **Byte Order:** Intel\n\nBecause this message contains multiple signals, the bit lengths are specified per signal:\n\n| Signal Name | Bit Length |\n| :--- | :--- |\n| ETC_AccelPedal_Pos_Valid | 2 |\n| ETC_AccelPedal_Track1_Raw | 12 |\n| ETC_AccelPedal_Track2_Raw | 12 |\n| ETC_Driver_Demand_Torque | 16 |"
       },
       {
         "run": 3,
-        "duration_seconds": 4.564533948898315,
+        "duration_seconds": 9.91379690170288,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (m:Entity)-[r]-(target:Entity) WHERE toLower(m.id) CONTAINS '0x100' RETURN m, r, target",
-        "response": "For CAN message ID **0x100**, the configuration details are as follows:\n\n*   **Message Name:** `ECU_ETC_Pedal_Command`\n*   **Byte Order:** Intel\n\nBecause a CAN message consists of multiple signals, the **bit length** varies by signal within this message:\n\n| Signal Name | Bit Length |\n| :--- | :--- |\n| `ETC_AccelPedal_Pos_Valid` | 2 bits |\n| `ETC_AccelPedal_Track1_Raw` | 12 bits |\n| `ETC_AccelPedal_Track2_Raw` | 12 bits |\n| `ETC_Driver_Demand_Torque` | 16 bits |"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS '0x100' RETURN source, r, target",
+        "response": "For CAN message ID **0x100**, the configuration details are as follows:\n\n| Message Name | Signal Name | Bit Length | Byte Order |\n| :--- | :--- | :--- | :--- |\n| **ECU_ETC_Pedal_Command** | ETC_AccelPedal_Pos_Valid | 2 | Intel |\n| **ECU_ETC_Pedal_Command** | ETC_AccelPedal_Track1_Raw | 12 | Intel |\n| **ECU_ETC_Pedal_Command** | ETC_AccelPedal_Track2_Raw | 12 | Intel |\n| **ECU_ETC_Pedal_Command** | ETC_Driver_Demand_Torque | 16 | Intel |"
       },
       {
         "run": 4,
-        "duration_seconds": 6.8028600215911865,
+        "duration_seconds": 5.2819530963897705,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (m:Entity)-[r]-(target:Entity) WHERE toLower(m.id) CONTAINS '0x100' RETURN m, r, target",
-        "response": "For CAN message ID **0x100**, the configuration details are as follows:\n\n*   **Message Name:** `ECU_ETC_Pedal_Command`\n*   **Byte Order:** Intel\n\nBecause this message contains multiple signals, the **bit length** varies by signal:\n\n| Signal Name | Bit Length |\n| :--- | :--- |\n| `ETC_AccelPedal_Pos_Valid` | 2 bits |\n| `ETC_AccelPedal_Track1_Raw` | 12 bits |\n| `ETC_AccelPedal_Track2_Raw` | 12 bits |\n| `ETC_Driver_Demand_Torque` | 16 bits |"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS '0x100' RETURN source, r, target",
+        "response": "For CAN message ID **0x100**, the requested configuration details are as follows:\n\n| Message ID | Message Name | Signal Name | Bit Length | Byte Order |\n| :--- | :--- | :--- | :--- | :--- |\n| 0x100 | **ECU_ETC_Pedal_Command** | ETC_AccelPedal_Pos_Valid | 2 | Intel |\n| 0x100 | **ECU_ETC_Pedal_Command** | ETC_AccelPedal_Track1_Raw | 12 | Intel |\n| 0x100 | **ECU_ETC_Pedal_Command** | ETC_AccelPedal_Track2_Raw | 12 | Intel |\n| 0x100 | **ECU_ETC_Pedal_Command** | ETC_Driver_Demand_Torque | 16 | Intel |"
       },
       {
         "run": 5,
-        "duration_seconds": 27.544039964675903,
+        "duration_seconds": 5.086559295654297,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (m:Entity)-[r]-(target:Entity) WHERE toLower(m.id) CONTAINS '0x100' RETURN m, r, target",
-        "response": "Based on the provided CAN Matrix data, the configuration for CAN message ID **0x100** is as follows:\n\n*   **Message Name:** `ECU_ETC_Pedal_Command`\n*   **Byte Order:** Intel\n\nBecause this message contains multiple signals, the **bit length** varies by signal:\n\n| Signal Name | Bit Length |\n| :--- | :--- |\n| `ETC_AccelPedal_Pos_Valid` | 2 bits |\n| `ETC_AccelPedal_Track1_Raw` | 12 bits |\n| `ETC_AccelPedal_Track2_Raw` | 12 bits |\n| `ETC_Driver_Demand_Torque` | 16 bits |"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS '0x100' RETURN source, r, target",
+        "response": "For CAN message ID **0x100**, the configuration details are as follows:\n\n| Property | Value |\n| :--- | :--- |\n| **Message Name** | ECU_ETC_Pedal_Command |\n| **Byte Order** | Intel |\n\nThe message consists of multiple signals with the following bit lengths:\n\n| Signal Name | Bit Length |\n| :--- | :--- |\n| ETC_AccelPedal_Pos_Valid | 2 |\n| ETC_AccelPedal_Track1_Raw | 12 |\n| ETC_AccelPedal_Track2_Raw | 12 |\n| ETC_Driver_Demand_Torque | 16 |"
       }
     ]
   },
@@ -87,38 +87,38 @@
     "runs": [
       {
         "run": 1,
-        "duration_seconds": 1.8203301429748535,
+        "duration_seconds": 1.8850769996643066,
         "intent": "VECTOR",
         "cypher_query": "",
-        "response": "Based on Section 1 of the **Nexus ETC Software SOW 2026** (ID: `nexus_etc_software_sow_2026`), the hard execution frame boundary for the diagnostic assertions is that they must loop through the target signal arrays in **under 2.5ms**."
+        "response": "According to Section 1 (Distributed Signal Processing Boundaries) of the **Nexus ETC Software SOW 2026** (ID: `nexus_etc_software_sow_2026`), the hard execution frame boundary for diagnostic assertions looping through the target signal arrays is **under 2.5ms**."
       },
       {
         "run": 2,
-        "duration_seconds": 3.6068308353424072,
+        "duration_seconds": 1.7352111339569092,
+        "intent": "VECTOR",
+        "cypher_query": "",
+        "response": "According to Section 1 (Distributed Signal Processing Boundaries) of the **Nexus ETC Software SOW 2026** (ID: `nexus_etc_software_sow_2026`), the hard execution frame boundary for diagnostic assertions looping through target signal arrays is **under 2.5ms**."
+      },
+      {
+        "run": 3,
+        "duration_seconds": 2.0630218982696533,
         "intent": "VECTOR",
         "cypher_query": "",
         "response": "According to Section 1 of the **Nexus ETC Software SOW 2026** (ID: `nexus_etc_software_sow_2026`), the hard execution frame boundary for the diagnostic assertions to loop through the target signal arrays is **under 2.5ms**."
       },
       {
-        "run": 3,
-        "duration_seconds": 3.6870269775390625,
-        "intent": "VECTOR",
-        "cypher_query": "",
-        "response": "According to Section 1 of the **Nexus ETC Software SOW 2026** (ID: `nexus_etc_software_sow_2026`), the hard execution frame boundary for the diagnostic assertions is that they must loop through the target signal arrays in **under 2.5ms**."
-      },
-      {
         "run": 4,
-        "duration_seconds": 1.6366448402404785,
+        "duration_seconds": 2.8935329914093018,
         "intent": "VECTOR",
         "cypher_query": "",
-        "response": "According to Section 1 (**Distributed Signal Processing Boundaries**) of the **Nexus ETC Software SOW 2026** (ID: `nexus_etc_software_sow_2026`), the hard execution frame boundary for the diagnostic assertions is that they must loop through the target signal arrays in **under 2.5ms**."
+        "response": "According to Section 1 (Distributed Signal Processing Boundaries) of the **Nexus ETC Software SOW 2026** (ID: `nexus_etc_software_sow_2026`), the hard execution frame boundary for diagnostic assertions looping through the target signal arrays is **under 2.5ms**."
       },
       {
         "run": 5,
-        "duration_seconds": 2.7656500339508057,
+        "duration_seconds": 2.2334840297698975,
         "intent": "VECTOR",
         "cypher_query": "",
-        "response": "Based on **Section 1: Distributed Signal Processing Boundaries** of the **Nexus ETC Software SOW 2026** (ID: `nexus_etc_software_sow_2026`), the hard execution frame boundary for the diagnostic assertions is as follows:\n\n*   **Execution Boundary:** Diagnostic assertions must loop through the target signal arrays in **under 2.5ms**."
+        "response": "Based on Section 1 of the **Nexus ETC Software SOW 2026** (ID: `nexus_etc_software_sow_2026`), the hard execution frame boundary for the diagnostic assertions is that they must loop through the target signal arrays in **under 2.5ms**."
       }
     ]
   },
@@ -128,38 +128,38 @@
     "runs": [
       {
         "run": 1,
-        "duration_seconds": 10.445489168167114,
+        "duration_seconds": 5.656930685043335,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (hw:Entity)-[r]-(target:Entity) WHERE toLower(hw.id) CONTAINS 'hw_node_005' RETURN hw, r, target",
-        "response": "Based on the provided asset register and calibration database, here are the details for Asset ID **HW-NODE-005**:\n\n*   **Asset ID:** HW-NODE-005\n*   **Functional Component:** Transducer Calibration Node 5\n*   **Cross-Sheet Calibration Target:** Calibration_Database (Row 9)\n*   **Calibration Parameter:** `Sensor_Channel_5_Gain_Coefficient` (ID: **CAL-PAR-005**)\n\n**Threshold Limits:**\n*   **Minimum Threshold:** 105\n*   **Maximum Threshold:** 3995"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'hw_node_005' RETURN source, r, target",
+        "response": "Based on the asset register and calibration database, the details for Asset ID **HW-NODE-005** are as follows:\n\n*   **Asset ID:** HW-NODE-005\n*   **Cross-Sheet Calibration Target Row:** Look up `Calibration_Database` (Row 9)\n*   **Calibration Parameter:** `Sensor_Channel_5_Gain_Coefficient` (ID: CAL-PAR-005)\n\n**Threshold Limits:**\n| Limit Type | Value |\n| :--- | :--- |\n| **Minimum Threshold** | 105 |\n| **Maximum Threshold** | 3995 |"
       },
       {
         "run": 2,
-        "duration_seconds": 4.084245920181274,
+        "duration_seconds": 5.692249774932861,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (n:Entity)-[r]-(target:Entity) WHERE toLower(n.id) CONTAINS 'hw_node_005' RETURN n, r, target",
-        "response": "Based on the provided asset register and calibration database, here are the details for Asset ID **HW-NODE-005**:\n\n*   **Asset Register Entry**: \n    *   **Asset ID**: HW-NODE-005\n    *   **Functional Component**: Transducer Calibration Node 5\n    *   **Cross-Sheet Calibration Target**: Look up `Calibration_Database` (Row 9)\n\n*   **Calibration Target Details**:\n    Navigating to the corresponding calibration parameter (**CAL-PAR-005**), the limits are as follows:\n    *   **Parameter Name**: `Sensor_Channel_5_Gain_Coefficient`\n    *   **Minimum Threshold Limit**: 105\n    *   **Maximum Threshold Limit**: 3995"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'hw_node_005' RETURN source, r, target",
+        "response": "Based on the provided Asset Register and Calibration Database, here are the details for Asset ID **HW-NODE-005**:\n\n*   **Cross-Sheet Calibration Target Row:** Calibration_Database (Row 9)\n*   **Associated Calibration Parameter:** `Sensor_Channel_5_Gain_Coefficient` (ID: `cal_par_005`)\n\n**Threshold Limits:**\n\n| Parameter | Minimum Threshold | Maximum Threshold |\n| :--- | :--- | :--- |\n| Sensor_Channel_5_Gain_Coefficient | 105 | 3995 |"
       },
       {
         "run": 3,
-        "duration_seconds": 4.4748218059539795,
+        "duration_seconds": 9.418342113494873,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (hw:Entity)-[r]-(target:Entity) WHERE toLower(hw.id) CONTAINS 'hw_node_005' RETURN hw, r, target",
-        "response": "Based on the provided asset register and calibration database, here are the details for Asset ID **HW-NODE-005**:\n\n*   **Asset Register Entry**: \n    *   **Asset ID**: HW-NODE-005\n    *   **Functional Component**: Transducer Calibration Node 5\n    *   **Cross-Sheet Calibration Target**: Look up `Calibration_Database` (**Row 9**)\n*   **Calibration Parameter Details**:\n    *   **Parameter ID**: CAL-PAR-005\n    *   **Parameter Name**: `Sensor_Channel_5_Gain_Coefficient`\n    *   **Minimum Threshold Limit**: 105\n    *   **Maximum Threshold Limit**: 3995"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'hw_node_005' RETURN source, r, target",
+        "response": "Based on the provided asset register and calibration database, here are the details for Asset ID **HW-NODE-005**:\n\n*   **Asset Register Entry**: HW-NODE-005 (Transducer Calibration Node 5)\n*   **Cross-Sheet Calibration Target**: Calibration_Database (Row 9)\n*   **Mapped Parameter**: `Sensor_Channel_5_Gain_Coefficient` (ID: cal_par_005)\n\n**Threshold Limits:**\n\n| Parameter | Minimum Threshold | Maximum Threshold |\n| :--- | :--- | :--- |\n| Sensor_Channel_5_Gain_Coefficient | 105 | 3995 |"
       },
       {
         "run": 4,
-        "duration_seconds": 13.433129072189331,
+        "duration_seconds": 20.18713617324829,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (hw:Entity)-[r:CALIBRATES]-(cal:Entity) WHERE toLower(hw.id) CONTAINS 'hw_node_005' RETURN hw, r, cal",
-        "response": "Based on the provided asset register and calibration database, here are the details for Asset ID **HW-NODE-005**:\n\n*   **Asset ID:** HW-NODE-005\n*   **Functional Component:** Transducer Calibration Node 5\n*   **Cross-Sheet Calibration Target:** Calibration_Database (Row 9)\n*   **Calibration Parameter:** `Sensor_Channel_5_Gain_Coefficient` (ID: **cal_par_005**)\n\n**Threshold Limits:**\n*   **Minimum Threshold:** 105\n*   **Maximum Threshold:** 3995"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'hw_node_005' RETURN source, r, target",
+        "response": "Based on the provided asset register and calibration database records, the details for Asset ID **HW-NODE-005** are as follows:\n\n*   **Asset ID:** HW-NODE-005\n*   **Cross-Sheet Calibration Target Row:** Calibration_Database (Row 9)\n*   **Associated Calibration Parameter:** Sensor_Channel_5_Gain_Coefficient (ID: `cal_par_005`)\n\n**Threshold Limits:**\n| Parameter | Minimum Threshold | Maximum Threshold |\n| :--- | :--- | :--- |\n| Sensor_Channel_5_Gain_Coefficient | 105 | 3995 |"
       },
       {
         "run": 5,
-        "duration_seconds": 4.238631963729858,
+        "duration_seconds": 5.607057809829712,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (hw:Entity)-[r]-(target:Entity) WHERE toLower(hw.id) CONTAINS 'hw_node_005' RETURN hw, r, target",
-        "response": "Based on the provided asset register and calibration database records, here are the details for Asset ID **HW-NODE-005**:\n\n*   **Asset ID:** HW-NODE-005\n*   **Functional Component:** Transducer Calibration Node 5\n*   **Cross-Sheet Calibration Target:** Calibration_Database (Row 9)\n*   **Calibration Parameter:** `Sensor_Channel_5_Gain_Coefficient` (ID: **cal_par_005**)\n\n**Threshold Limits:**\n*   **Minimum Threshold:** 105\n*   **Maximum Threshold:** 3995"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'hw_node_005' RETURN source, r, target",
+        "response": "For Asset ID **HW-NODE-005** (Transducer Calibration Node 5), the details are as follows:\n\n*   **Cross-Sheet Calibration Target Row:** Look up `Calibration_Database (Row 9)`.\n*   **Calibration Parameter:** `Sensor_Channel_5_Gain_Coefficient` (ID: `cal_par_005`).\n\n**Threshold Limits:**\n\n| Parameter | Minimum Threshold | Maximum Threshold |\n| :--- | :--- | :--- |\n| Sensor_Channel_5_Gain_Coefficient | 105 | 3995 |"
       }
     ]
   },
@@ -169,38 +169,38 @@
     "runs": [
       {
         "run": 1,
-        "duration_seconds": 13.236435890197754,
+        "duration_seconds": 7.2031168937683105,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (dtc:Entity)-[r]-(target:Entity) WHERE toLower(dtc.id) CONTAINS 'p2001' RETURN dtc, r, target",
-        "response": "Based on the Diagnostic Cluster Map provided in the **Nexus_ETC_Software_SOW_2026.pdf**, the details for DTC ID **P2001** are as follows:\n\n*   **Communication Sheet Target:** LIN Matrix\n*   **Specific Hex Address Map Pin:** 0x00 (Bit 1)"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'p2001' RETURN source, r, target",
+        "response": "Based on the Diagnostic Cluster Map in the Software SOW PDF (`Nexus_ETC_Software_SOW_2026.pdf`), the details for DTC ID **P2001** are as follows:\n\n*   **Communication Sheet:** LIN Matrix\n*   **Hex Address Map Pin:** 0x00 (Bit 1)"
       },
       {
         "run": 2,
-        "duration_seconds": 6.344042062759399,
+        "duration_seconds": 8.168912887573242,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (dtc:Entity)-[r]-(target:Entity) WHERE toLower(dtc.id) CONTAINS 'p2001' RETURN dtc, r, target",
-        "response": "Based on the Diagnostic Cluster Map provided in the **Nexus_ETC_Software_SOW_2026.pdf**, the details for DTC ID **P2001** are as follows:\n\n*   **Communication Sheet Target:** LIN Matrix\n*   **Specific Hex Address Map Pin:** 0x00 (Bit 1)"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'p2001' RETURN source, r, target",
+        "response": "Based on the Diagnostic Cluster Map provided in the Software SOW PDF, DTC ID **P2001** targets the following:\n\n*   **Communication Sheet:** LIN Matrix\n*   **Hex Address Map Pin:** 0x00 (Bit 1)"
       },
       {
         "run": 3,
-        "duration_seconds": 3.545569896697998,
+        "duration_seconds": 3.2246201038360596,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (dtc:Entity)-[r]-(target:Entity) WHERE toLower(dtc.id) CONTAINS 'p2001' RETURN dtc, r, target",
-        "response": "Based on the Diagnostic Cluster Map provided in the **Nexus_ETC_Software_SOW_2026.pdf**, the details for DTC ID **P2001** are as follows:\n\n*   **Communication Sheet Target:** LIN Matrix\n*   **Specific Hex Address Map Pin:** 0x00 (Bit 1)"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'p2001' RETURN source, r, target",
+        "response": "Based on the Diagnostic Cluster Map in the Software SOW PDF, the details for DTC ID **P2001** are as follows:\n\n*   **Communication Sheet:** LIN Matrix\n*   **Hex Address Map Pin:** 0x00 (Bit 1)"
       },
       {
         "run": 4,
-        "duration_seconds": 22.630743741989136,
+        "duration_seconds": 5.320378303527832,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (dtc:Entity)-[r]-(target:Entity) WHERE toLower(dtc.id) CONTAINS 'p2001' RETURN dtc, r, target",
-        "response": "Based on the Diagnostic Cluster Map provided in the **Nexus_ETC_Software_SOW_2026.pdf**, the details for DTC ID **P2001** are as follows:\n\n*   **Target Communication Sheet:** LIN Matrix\n*   **Specific Hex Address Map Pin:** 0x00 (Bit 1)"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'p2001' RETURN source, r, target",
+        "response": "Based on the Diagnostic Cluster Map provided in the Software SOW PDF, the details for DTC ID **P2001** are as follows:\n\n*   **Communication Sheet:** LIN Matrix\n*   **Hex Address Map Pin:** 0x00 (Bit 1)"
       },
       {
         "run": 5,
-        "duration_seconds": 28.46968412399292,
+        "duration_seconds": 5.178843259811401,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (dtc:Entity)-[r]-(target:Entity) WHERE toLower(dtc.id) CONTAINS 'p2001' RETURN dtc, r, target",
-        "response": "Based on the Diagnostic Cluster Map provided in the **Nexus_ETC_Software_SOW_2026.pdf**, the details for DTC ID **P2001** are as follows:\n\n*   **Communication Sheet Target:** LIN Matrix\n*   **Specific Hex Address Map Pin:** 0x00 (Bit 1)"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'p2001' RETURN source, r, target",
+        "response": "Based on the Diagnostic Cluster Map provided in the Software SOW PDF (`Nexus_ETC_Software_SOW_2026.pdf`), the details for DTC ID **P2001** are as follows:\n\n| DTC ID | Communication Sheet | Hex Address Map Pin |\n| :--- | :--- | :--- |\n| **P2001** | LIN Matrix | **0x00 (Bit 1)** |"
       }
     ]
   },
@@ -210,38 +210,38 @@
     "runs": [
       {
         "run": 1,
-        "duration_seconds": 32.72271370887756,
+        "duration_seconds": 7.093609809875488,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (cal:Entity)-[r]-(target:Entity) \nWHERE toLower(cal.id) CONTAINS 'sensor_channel_0_gain_coefficient' \nOR toLower(cal.display_name) CONTAINS 'sensor_channel_0_gain_coefficient'\nRETURN cal, r, target",
-        "response": "Based on the provided structural graph relationships and semantic text segments, the impact of severe adjustments to the **Sensor_Channel_0_Gain_Coefficient** is as follows:\n\n### 1. Affected Physical Microchip Pin Location\nThe calibration parameter `Sensor_Channel_0_Gain_Coefficient` (ID: `cal_par_000`) is linked via a **CALIBRATES** relationship to the hardware node **Electronic Sub-Module Category 0** (ID: `hw_node_000`). \n*   **Physical Pin Location:** `MCU_PAD_G00_P00` (as specified in the Asset_Register row for HW-NODE-000).\n\n### 2. Affected Software Diagnostic Error Codes (DTC IDs)\nThe calibration parameter `cal_par_000` binds to the signal **LIN_SIG_SensorChannel_0_Raw** (ID: `lin_sig_sensorchannel_0_raw`). The `Calibration_Database` explicitly states that this parameter triggers a \"Diagnostic Trouble Code: See SOW Section 3 Matrix.\"\n\nAccording to the **Nexus ETC Software SOW 2026** (Section 2: Comprehensive Diagnostic Cluster Map), the \"Sensor Channel Data Inconsistency Loop\" diagnostics are mapped to the **LIN_Matrix**. The specific DTCs associated with the LIN_Matrix are:\n\n| DTC ID | Diagnostic Description | Target Communications Sheet | Hex Address |\n| :--- | :--- | :--- | :--- |\n| **P2001** | Sensor Channel Data Inconsistency Loop (Check 1) | LIN_Matrix | 0x00 (Bit 1) |\n| **P2003** | Sensor Channel Data Inconsistency Loop (Check 3) | LIN_Matrix | 0x00 (Bit 3) |\n| **P2005** | Sensor Channel Data Inconsistency Loop (Check 5) | LIN_Matrix | 0x00 (Bit 5) |\n| **P2007** | Sensor Channel Data Inconsistency Loop (Check 7) | LIN_Matrix | 0x00 (Bit 7) |\n| **P2009** | Sensor Channel Data Inconsistency Loop (Check 9) | LIN_Matrix | 0x01 (Bit 1) |\n| **P2011** | Sensor Channel Data Inconsistency Loop (Check 11) | LIN_Matrix | 0x01 (Bit 3) |\n\n**Summary of Impact:**\n*   **Hardware:** `MCU_PAD_G00_P00`\n*   **Software Diagnostics:** DTCs **P2001, P2003, P2005, P2007, P2009, and P2011** (all LIN_Matrix based \"Sensor Channel Data Inconsistency Loop\" faults)."
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'sensor_channel_0_gain_coefficient' RETURN source, r, target",
+        "response": "Based on the provided documentation, severe adjustments to the **Sensor_Channel_0_Gain_Coefficient** (ID: `cal_par_000`) affect the following diagnostic error codes and physical pin locations:\n\n### Affected Software Diagnostic Error Codes (DTCs)\nThe `Sensor_Channel_0_Gain_Coefficient` is mapped to the signal `LIN_SIG_SensorChannel_0_Raw`. According to the Calibration Database and the **Nexus ETC Software SOW 2026** (Section 2: Comprehensive Diagnostic Cluster Map), these \"Sensor Channel Data Inconsistency Loop\" faults are triggered based on the target communications matrix. \n\nSince this parameter is linked to the **LIN_Matrix**, the following DTC IDs are directly affected:\n\n| DTC ID | Diagnostic Description | Target Communication Sheet | Map Pin (Hex Address/Bit) |\n| :--- | :--- | :--- | :--- |\n| **P2001** | Sensor Channel Data Inconsistency Loop (Fault Check 1) | LIN_Matrix | 0x00 (Bit 1) |\n| **P2003** | Sensor Channel Data Inconsistency Loop (Fault Check 3) | LIN_Matrix | 0x00 (Bit 3) |\n| **P2005** | Sensor Channel Data Inconsistency Loop (Fault Check 5) | LIN_Matrix | 0x00 (Bit 5) |\n| **P2007** | Sensor Channel Data Inconsistency Loop (Fault Check 7) | LIN_Matrix | 0x00 (Bit 7) |\n| **P2009** | Sensor Channel Data Inconsistency Loop (Fault Check 9) | LIN_Matrix | 0x01 (Bit 1) |\n| **P2011** | Sensor Channel Data Inconsistency Loop (Fault Check 11) | LIN_Matrix | 0x01 (Bit 3) |\n\n### Affected Physical Microchip Pin Locations\nThe physical mapping is governed by the hexadecimal addresses and bits specified in the SOW Diagnostic Cluster Map for the **LIN_Matrix**:\n\n*   **0x00 (Bits 1, 3, 5, 7)**\n*   **0x01 (Bits 1, 3)**"
       },
       {
         "run": 2,
-        "duration_seconds": 12.749924182891846,
+        "duration_seconds": 7.981573104858398,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (cal:Entity)-[r]-(affected:Entity) \nWHERE toLower(cal.id) CONTAINS 'sensor_channel_0_gain_coefficient' \nRETURN cal, r, affected",
-        "response": "Based on the provided technical documentation, the impact of severe adjustments to the **Sensor_Channel_0_Gain_Coefficient** (ID: `cal_par_000`) is as follows:\n\n### 1. Affected Signal Mapping\nThe calibration parameter `Sensor_Channel_0_Gain_Coefficient` is directly mapped to the following signal:\n*   **Signal ID:** `LIN_SIG_SensorChannel_0_Raw` (ID: `lin_sig_sensorchannel_0_raw`)\n*   **Source:** LIN_Matrix (file: `ETC_Comms_and_Signal_Mapping.xlsx`)\n\n### 2. Affected Software Diagnostic Error Codes (DTC IDs)\nAccording to the `Calibration_Database`, adjustments to this parameter trigger diagnostic trouble codes as specified in the **Nexus ETC Software SOW 2026** (Section 2: Comprehensive Diagnostic Cluster Map). \n\nBecause the `Sensor_Channel_0_Gain_Coefficient` is linked to a **LIN** signal (`LIN_SIG_SensorChannel_0_Raw`), the affected DTCs are those mapped to the **LIN_Matrix**. Based on the provided SOW table, the following DTCs are associated with \"Sensor Channel Data Inconsistency Loops\" on the LIN_Matrix:\n\n| DTC ID | Diagnostic Description | Target Communications | Hex Address / Map Pin |\n| :--- | :--- | :--- | :--- |\n| **P2001** | Sensor Channel Data Inconsistency Loop (Check 1) | LIN_Matrix | 0x00 (Bit 1) |\n| **P2003** | Sensor Channel Data Inconsistency Loop (Check 3) | LIN_Matrix | 0x00 (Bit 3) |\n| **P2005** | Sensor Channel Data Inconsistency Loop (Check 5) | LIN_Matrix | 0x00 (Bit 5) |\n| **P2007** | Sensor Channel Data Inconsistency Loop (Check 7) | LIN_Matrix | 0x00 (Bit 7) |\n| **P2009** | Sensor Channel Data Inconsistency Loop (Check 9) | LIN_Matrix | 0x01 (Bit 1) |\n| **P2011** | Sensor Channel Data Inconsistency Loop (Check 11) | LIN_Matrix | 0x01 (Bit 3) |\n\n### 3. Affected Physical Microchip Pin Locations\nThe physical pin locations are identified as the **Map Pin** (Hex Address/Bit) associated with the LIN_Matrix diagnostics triggered by the signal inconsistency:\n*   **0x00 (Bits 1, 3, 5, 7)**\n*   **0x01 (Bits 1, 3)**"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity)\nWHERE toLower(source.id) CONTAINS 'sensor_channel_0_gain_coefficient' \n   OR toLower(source.display_name) CONTAINS 'sensor_channel_0_gain_coefficient'\nRETURN source, r, target",
+        "response": "Based on the provided structural graph relationships and semantic text segments, the adjustments to the **Sensor_Channel_0_Gain_Coefficient** (ID: `cal_par_000`) affect the following:\n\n### Affected Software Diagnostic Error Codes (DTC IDs)\nThe calibration parameter `cal_par_000` binds to the signal `LIN_SIG_SensorChannel_0_Raw` (ID: `lin_sig_sensorchannel_0_raw`). According to the `Calibration_Database`, this mapping is associated with throwing a Diagnostic Trouble Code as specified in the SOW Section 3 Matrix. \n\nThe **Nexus ETC Software SOW 2026** (ID: `nexus_etc_software_sow_2026`) provides a \"Comprehensive Diagnostic Cluster Map\" for \"Sensor Channel Data Inconsistency Loops.\" Because the affected signal is a **LIN** signal (`LIN_SIG_SensorChannel_0_Raw`), the corresponding DTCs are those mapped to the `LIN_Matrix`:\n\n| DTC ID | Diagnostic Description | Target Communications Sheet |\n| :--- | :--- | :--- |\n| **P2001** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 1) | LIN_Matrix |\n| **P2003** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 3) | LIN_Matrix |\n| **P2005** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 5) | LIN_Matrix |\n| **P2007** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 7) | LIN_Matrix |\n| **P2009** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 9) | LIN_Matrix |\n| **P2011** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 11) | LIN_Matrix |\n\n### Affected Physical Microchip Pin Locations\nThe calibration parameter `cal_par_000` is linked via a `CALIBRATES` relationship to the hardware node **Electronic Sub-Module Category 0** (ID: `hw_node_000`).\n\n*   **Physical Pin Location:** `MCU_PAD_G00_P00`"
       },
       {
         "run": 3,
-        "duration_seconds": 22.72823405265808,
+        "duration_seconds": 13.373955011367798,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (cal:Entity)-[r]-(affected:Entity) WHERE toLower(cal.id) CONTAINS 'sensor_channel_0_gain_coefficient' RETURN cal, r, affected",
-        "response": "Based on the provided technical documentation and mapping matrices, the impact of severe adjustments to the **Sensor_Channel_0_Gain_Coefficient** is as follows:\n\n### 1. Affected Parameter and Signal Mapping\nThe parameter **Sensor_Channel_0_Gain_Coefficient** (ID: `cal_par_000`) is directly linked to the following signal:\n*   **Signal ID:** `LIN_SIG_SensorChannel_0_Raw`\n*   **Source:** `LIN_Matrix` (File: `ETC_Comms_and_Signal_Mapping.xlsx`)\n*   **Calibration ID:** `CAL-PAR-000`\n\n### 2. Affected Software Diagnostic Error Codes (DTC IDs)\nAccording to the `Calibration_Database`, adjustments to this coefficient trigger Diagnostic Trouble Codes as specified in the **Nexus ETC Software SOW 2026** (Section 2: Comprehensive Diagnostic Cluster Map). \n\nBecause the `Sensor_Channel_0_Gain_Coefficient` is mapped to a **Sensor Channel** signal, it triggers the **\"Sensor Channel Data Inconsistency Loop\"** series of DTCs. Depending on which verification fault check is triggered, the affected DTCs include:\n\n| DTC ID | Diagnostic Description | Target Communication | Hex Address / Bit |\n| :--- | :--- | :--- | :--- |\n| **P2000** | Sensor Channel Data Inconsistency Loop (Check 0) | CAN_Matrix | 0x00 (Bit 0) |\n| **P2001** | Sensor Channel Data Inconsistency Loop (Check 1) | LIN_Matrix | 0x00 (Bit 1) |\n| **P2002** | Sensor Channel Data Inconsistency Loop (Check 2) | CAN_Matrix | 0x00 (Bit 2) |\n| **P2003** | Sensor Channel Data Inconsistency Loop (Check 3) | LIN_Matrix | 0x00 (Bit 3) |\n| **P2004** | Sensor Channel Data Inconsistency Loop (Check 4) | CAN_Matrix | 0x00 (Bit 4) |\n| **P2005** | Sensor Channel Data Inconsistency Loop (Check 5) | LIN_Matrix | 0x00 (Bit 5) |\n| **P2006** | Sensor Channel Data Inconsistency Loop (Check 6) | CAN_Matrix | 0x00 (Bit 6) |\n| **P2007** | Sensor Channel Data Inconsistency Loop (Check 7) | LIN_Matrix | 0x00 (Bit 7) |\n| **P2008** | Sensor Channel Data Inconsistency Loop (Check 8) | CAN_Matrix | 0x01 (Bit 0) |\n| **P2009** | Sensor Channel Data Inconsistency Loop (Check 9) | LIN_Matrix | 0x01 (Bit 1) |\n| **P2010** | Sensor Channel Data Inconsistency Loop (Check 10) | CAN_Matrix | 0x01 (Bit 2) |\n| **P2011** | Sensor Channel Data Inconsistency Loop (Check 11) | LIN_Matrix | 0x01 (Bit 3) |\n| **P2012** | Sensor Channel Data Inconsistency Loop (Check 12) | CAN_Matrix | 0x01 (Bit 4) |\n\n### 3. Affected Physical Microchip Pin Locations\nThe physical mapping is governed by the **Hex Address** and **Map Pin** (Bit) associations defined in the SOW's Diagnostic Cluster Map. The affected physical locations are the bits associated with the hexadecimal registers for the CAN and LIN matrices:\n*   **Register 0x00:** Bits 0 through 7.\n*   **Register 0x01:** Bits 0 through 4."
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'sensor_channel_0_gain_coefficient' RETURN source, r, target",
+        "response": "Based on the provided documentation, the adjustments to the **Sensor_Channel_0_Gain_Coefficient** (ID: `cal_par_000`) affect the following software diagnostic error codes and physical pin locations:\n\n### Affected Diagnostic Error Codes (DTC IDs)\nThe `Sensor_Channel_0_Gain_Coefficient` is linked to the signal `LIN_SIG_SensorChannel_0_Raw`, which triggers diagnostic trouble codes listed in the SOW Section 3 Matrix. Specifically, the \"Sensor Channel Data Inconsistency Loop\" diagnostics are mapped as follows:\n\n| DTC ID | Diagnostic Description | Target Communications | Hex Address (Map Pin) |\n| :--- | :--- | :--- | :--- |\n| **P2000** | Verification Fault Check 0 | CAN_Matrix | 0x00 (Bit 0) |\n| **P2001** | Verification Fault Check 1 | LIN_Matrix | 0x00 (Bit 1) |\n| **P2002** | Verification Fault Check 2 | CAN_Matrix | 0x00 (Bit 2) |\n| **P2003** | Verification Fault Check 3 | LIN_Matrix | 0x00 (Bit 3) |\n| **P2004** | Verification Fault Check 4 | CAN_Matrix | 0x00 (Bit 4) |\n| **P2005** | Verification Fault Check 5 | LIN_Matrix | 0x00 (Bit 5) |\n| **P2006** | Verification Fault Check 6 | CAN_Matrix | 0x00 (Bit 6) |\n| **P2007** | Verification Fault Check 7 | LIN_Matrix | 0x00 (Bit 7) |\n| **P2008** | Verification Fault Check 8 | CAN_Matrix | 0x01 (Bit 0) |\n| **P2009** | Verification Fault Check 9 | LIN_Matrix | 0x01 (Bit 1) |\n| **P2010** | Verification Fault Check 10 | CAN_Matrix | 0x01 (Bit 2) |\n| **P2011** | Verification Fault Check 11 | LIN_Matrix | 0x01 (Bit 3) |\n| **P2012** | Verification Fault Check 12 | CAN_Matrix | 0x01 (Bit 4) |\n\n### Affected Physical Microchip Pin Locations\nThe physical mapping for these diagnostics is identified by the **Hex Address (Map Pin)** column in the \"Comprehensive Diagnostic Cluster Map\" (SOW Section 2), which ranges from **0x00 (Bits 0-7)** to **0x01 (Bits 0-4)** depending on the specific DTC triggered by the signal inconsistency."
       },
       {
         "run": 4,
-        "duration_seconds": 6.755681991577148,
+        "duration_seconds": 6.672050952911377,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (c:Entity)-[r]-(target:Entity) \nWHERE toLower(c.id) CONTAINS 'sensor_channel_0_gain_coefficient' \nRETURN c, r, target",
-        "response": "Based on the provided technical documentation and matrices, the impact of severe adjustments to the **Sensor_Channel_0_Gain_Coefficient** is mapped as follows:\n\n### 1. Affected Parameter and Signal Mapping\n*   **Calibration Parameter:** `Sensor_Channel_0_Gain_Coefficient` (ID: `cal_par_000`)\n*   **Linked Signal:** This parameter is directly mapped to the signal **`LIN_SIG_SensorChannel_0_Raw`** (ID: `lin_sig_sensorchannel_0_raw`) as specified in the `Calibration_Database` sheet of the *ETC_Component_and_Sensor_Matrix.xlsx* file.\n\n### 2. Affected Software Diagnostic Error Codes (DTC IDs)\nThe `Calibration_Database` explicitly states that issues with this coefficient should \"Throw Diagnostic Trouble Code: See SOW Section 3 Matrix.\" According to the **Nexus ETC Software SOW 2026** (Document ID: `nexus_etc_software_sow_2026`), the \"Sensor Channel Data Inconsistency Loop\" diagnostics are mapped to the following DTCs based on the target communication matrix:\n\nSince the `Sensor_Channel_0_Gain_Coefficient` is linked to a **LIN** signal (`LIN_SIG_SensorChannel_0_Raw`), the affected DTCs are those mapped to the **LIN_Matrix**:\n\n| DTC ID | Diagnostic Description | Target Communication | Mitigation Strategy |\n| :--- | :--- | :--- | :--- |\n| **P2001** | Sensor Channel Data Inconsistency Loop (Check 1) | LIN_Matrix | Initiate System Safe Mode Tier 1 / Cut voltage rails |\n| **P2003** | Sensor Channel Data Inconsistency Loop (Check 3) | LIN_Matrix | Initiate System Safe Mode Tier 3 / Cut voltage rails |\n| **P2005** | Sensor Channel Data Inconsistency Loop (Check 5) | LIN_Matrix | Initiate System Safe Mode Tier 1 / Cut voltage rails |\n| **P2007** | Sensor Channel Data Inconsistency Loop (Check 7) | LIN_Matrix | Initiate System Safe Mode Tier 3 / Cut voltage rails |\n| **P2009** | Sensor Channel Data Inconsistency Loop (Check 9) | LIN_Matrix | Initiate System Safe Mode Tier 1 / Cut voltage rails |\n| **P2011** | Sensor Channel Data Inconsistency Loop (Check 11) | LIN_Matrix | Initiate System Safe Mode Tier 3 / Cut voltage rails |\n\n### 3. Affected Physical Microchip Pin Locations\nThe physical pin locations (Map Pins) are derived from the hexadecimal registers associated with the LIN-based diagnostic faults in the SOW:\n\n*   **Hex Address 0x00:**\n    *   Bit 1 $\\rightarrow$ **P2001**\n    *   Bit 3 $\\rightarrow$ **P2003**\n    *   Bit 5 $\\rightarrow$ **P2005**\n    *   Bit 7 $\\rightarrow$ **P2007**\n*   **Hex Address 0x01:**\n    *   Bit 1 $\\rightarrow$ **P2009**\n    *   Bit 3 $\\rightarrow$ **P2011**"
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity) WHERE toLower(source.id) CONTAINS 'sensor_channel_0_gain_coefficient' RETURN source, r, target",
+        "response": "Based on the provided documentation, the `Sensor_Channel_0_Gain_Coefficient` (ID: `cal_par_000`) is mapped to the signal `LIN_SIG_SensorChannel_0_Raw`. According to the `Calibration_Database` in the `ETC_Component_and_Sensor_Matrix.xlsx` file, adjustments to this parameter trigger Diagnostic Trouble Codes (DTCs) as specified in the SOW Section 3 Matrix.\n\nThe \"Sensor Channel Data Inconsistency Loop\" diagnostics in the **Nexus ETC Software SOW 2026** link these faults to specific hexadecimal registers and map pins:\n\n| DTC ID | Diagnostic Description | Hex Address | Map Pin |\n| :--- | :--- | :--- | :--- |\n| **P2000** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 0) | 0x00 | Bit 0 |\n| **P2001** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 1) | 0x00 | Bit 1 |\n| **P2002** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 2) | 0x00 | Bit 2 |\n| **P2003** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 3) | 0x00 | Bit 3 |\n| **P2004** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 4) | 0x00 | Bit 4 |\n| **P2005** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 5) | 0x00 | Bit 5 |\n| **P2006** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 6) | 0x00 | Bit 6 |\n| **P2007** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 7) | 0x00 | Bit 7 |\n| **P2008** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 8) | 0x01 | Bit 0 |\n| **P2009** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 9) | 0x01 | Bit 1 |\n| **P2010** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 10) | 0x01 | Bit 2 |\n| **P2011** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 11) | 0x01 | Bit 3 |\n| **P2012** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 12) | 0x01 | Bit 4 |"
       },
       {
         "run": 5,
-        "duration_seconds": 17.82283592224121,
+        "duration_seconds": 4.912416934967041,
         "intent": "CYPHER",
-        "cypher_query": "MATCH (cal:Entity)-[r]-(target:Entity) WHERE toLower(cal.id) CONTAINS 'sensor_channel_0_gain_coefficient' OR toLower(cal.display_name) CONTAINS 'sensor_channel_0_gain_coefficient' RETURN cal, r, target",
-        "response": "Based on the provided structural graph relationships and semantic text segments, the impact of severe adjustments to the **Sensor_Channel_0_Gain_Coefficient** is as follows:\n\n### 1. Affected Physical Microchip Pin Location\nThe calibration parameter `Sensor_Channel_0_Gain_Coefficient` (ID: `cal_par_000`) is linked via a **CALIBRATES** relationship to the hardware node **Electronic Sub-Module Category 0** (ID: `hw_node_000`). \n*   **Physical Pin Location:** `MCU_PAD_G00_P00` (as specified in the Asset Register row for HW-NODE-000).\n\n### 2. Affected Software Diagnostic Error Codes (DTC IDs)\nThe calibration parameter `cal_par_000` binds to the signal `LIN_SIG_SensorChannel_0_Raw`. According to the `Calibration_Database`, this parameter is flagged to \"Throw Diagnostic Trouble Code: See SOW Section 3 Matrix.\"\n\nCross-referencing the **Nexus ETC Software SOW 2026** (Section 2: Comprehensive Diagnostic Cluster Map), the signal `LIN_SIG_SensorChannel_0_Raw` is mapped to the **LIN_Matrix**. The DTCs associated with \"Sensor Channel Data Inconsistency Loop\" that target the **LIN_Matrix** are:\n\n| DTC ID | Diagnostic Description | Target Communications Sheet |\n| :--- | :--- | :--- |\n| **P2001** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 1) | LIN_Matrix |\n| **P2003** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 3) | LIN_Matrix |\n| **P2005** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 5) | LIN_Matrix |\n| **P2007** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 7) | LIN_Matrix |\n| **P2009** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 9) | LIN_Matrix |\n| **P2011** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 11) | LIN_Matrix |\n\n**Summary of Impact:**\n*   **Hardware Pin:** `MCU_PAD_G00_P00`\n*   **DTCs:** P2001, P2003, P2005, P2007, P2009, and P2011."
+        "cypher_query": "MATCH (source:Entity)-[r]-(target:Entity)\nWHERE toLower(source.id) CONTAINS 'sensor_channel_0_gain_coefficient' OR toLower(source.display_name) CONTAINS 'sensor_channel_0_gain_coefficient'\nRETURN source, r, target",
+        "response": "Based on the provided context, the adjustments to the **Sensor_Channel_0_Gain_Coefficient** parameter affect the following diagnostic codes and physical pin locations:\n\n### 1. Affected Software Diagnostic Error Codes (DTC IDs)\nThe parameter `Sensor_Channel_0_Gain_Coefficient` (ID: `cal_par_000`) is bound to the signal `LIN_SIG_SensorChannel_0_Raw` (ID: `lin_sig_sensorchannel_0_raw`). According to the Calibration Database and the Nexus ETC Software SOW 2026, this signal is associated with the **LIN_Matrix**.\n\nBased on the \"Comprehensive Diagnostic Cluster Map\" in the SOW, the DTCs mapping to the **LIN_Matrix** (which would be triggered by inconsistencies in the sensor channel data loop) are:\n\n| DTC ID | Diagnostic Description | Target Communications Sheet |\n| :--- | :--- | :--- |\n| **P2001** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 1) | LIN_Matrix |\n| **P2003** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 3) | LIN_Matrix |\n| **P2005** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 5) | LIN_Matrix |\n| **P2007** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 7) | LIN_Matrix |\n| **P2009** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 9) | LIN_Matrix |\n| **P2011** | Sensor Channel Data Inconsistency Loop (Verification Fault Check 11) | LIN_Matrix |\n\n### 2. Affected Physical Microchip Pin Locations\nThe calibration parameter `Sensor_Channel_0_Gain_Coefficient` (ID: `cal_par_000`) has a direct `CALIBRATES` relationship with the hardware node `Electronic Sub-Module Category 0` (ID: `hw_node_000`).\n\n*   **Physical Pin Location:** `MCU_PAD_G00_P00`"
       }
     ]
   },
@@ -251,38 +251,38 @@
     "runs": [
       {
         "run": 1,
-        "duration_seconds": 29.3580060005188,
+        "duration_seconds": 5.3869287967681885,
         "intent": "CYPHER",
         "cypher_query": "MATCH path = (sig:Entity)-[r*..4]-(target:Entity) WHERE toLower(sig.id) CONTAINS 'accelerator_pedal_signal' RETURN path",
-        "response": "Based on the provided engineering documentation, the end-to-end dependency chain for the Accelerator Pedal signal is traced as follows:\n\n### 1. Raw Signal Identification (CAN Communication Matrix)\nIn the **CAN Matrix** (`can_matrix`), the Accelerator Pedal is represented by two raw signal tracks within the `ECU_ETC_Pedal_Command` message (Msg ID: `0x100`):\n*   **ETC_AccelPedal_Track1_Raw**\n*   **ETC_AccelPedal_Track2_Raw**\n\n### 2. Calibration Parameter Binding\nAccording to the **Asset Register** (`asset_register`), signal bindings must align with the Asset_Register nodes and their corresponding cross-sheet references. \n*   The Accelerator Pedal signals are processed via hardware nodes. For example, **HW-NODE-001** (Transducer Calibration Node 1) and **HW-NODE-003** (Transducer Calibration Node 3) are designated as calibration nodes.\n*   The binding for these nodes is mapped to the **Calibration_Database**, specifically:\n    *   HW-NODE-001 $\\rightarrow$ **Calibration_Database (Row 5)**\n    *   HW-NODE-003 $\\rightarrow$ **Calibration_Database (Row 7)**\n\n### 3. Severe Mitigation Action (Loop Failure)\nIf the software experiences a \"Sensor Channel Data Inconsistency Loop\" (a loop failure), the mitigation action is determined by the DTC ID mapping in the **Nexus ETC Software SOW 2026** (`nexus_etc_software_sow_2026`). \n\nDepending on which verification fault check (0-12) triggers the loop failure, the software must execute the following severe mitigation:\n*   **Action:** **\"Initiate System Safe Mode\"** (Tier 0, 1, 2, or 3 depending on the specific DTC) **\"and cut voltage rails instantly.\"**\n\n**Summary Table: Dependency Trace**\n\n| Component | Detail | Reference ID |\n| :--- | :--- | :--- |\n| **Raw CAN Signal** | `ETC_AccelPedal_Track1_Raw` / `ETC_AccelPedal_Track2_Raw` | `can_matrix` |\n| **Calibration Key** | `Calibration_Database` (Rows 5 & 7) | `asset_register` |\n| **Mitigation Action** | Initiate System Safe Mode and cut voltage rails instantly | `nexus_etc_software_sow_2026` |"
+        "response": "Based on the provided engineering documentation, the end-to-end dependency chain for the Accelerator Pedal signal is as follows:\n\n*   **Raw Signal Name (CAN Communication Matrix):**\n    The raw signals associated with the accelerator pedal are **`ETC_AccelPedal_Track1_Raw`** and **`ETC_AccelPedal_Track2_Raw`** (both found in Msg ID `0x100`, Message Name `ECU_ETC_Pedal_Command`).\n\n*   **Calibration Parameter Binding:**\n    According to the **Asset Register**, the signal bindings are mapped via the **Calibration_Database**. Specifically, for the hardware nodes processing these signals (e.g., Transducer Calibration Nodes), the bindings are found in the **Calibration_Database (Row 5, 7, 9, 11, 13, 15)**.\n\n*   **Severe Mitigation Action (Loop Failure):**\n    For a \"Sensor Channel Data Inconsistency Loop\" (which corresponds to diagnostic loop failures), the software must execute the following mitigation based on the specific DTC triggered:\n    *   **Action:** **Initiate System Safe Mode** (Tiers 0-3 depending on the specific fault check) and **cut voltage rails instantly**. \n    *(Reference: Nexus ETC Software SOW 2026, Section 2: Comprehensive Diagnostic Cluster Map)*"
       },
       {
         "run": 2,
-        "duration_seconds": 8.61076283454895,
+        "duration_seconds": 6.682188034057617,
         "intent": "CYPHER",
-        "cypher_query": "MATCH path = (sig:Entity)-[r*..4]-(target:Entity) \nWHERE toLower(sig.id) CONTAINS 'accelerator_pedal_signal' \nRETURN path",
-        "response": "Based on the provided engineering documentation, the end-to-end dependency chain for the Accelerator Pedal signal is traced as follows:\n\n### 1. Raw Signal Identification (CAN Communication Matrix)\nThe Accelerator Pedal signal is represented by two raw tracks within the **CAN Matrix** (ID: `can_matrix`) under the message **ECU_ETC_Pedal_Command** (Msg ID: `0x100`):\n*   **ETC_AccelPedal_Track1_Raw**\n*   **ETC_AccelPedal_Track2_Raw**\n\n### 2. Calibration Parameter Binding\nAccording to the **Asset Register** (ID: `asset_register`), signal bindings must align with the Asset_Register nodes and their corresponding cross-sheet references. \n*   The Accelerator Pedal signals are processed via transducer calibration nodes. For example, **HW-NODE-001** (Transducer Calibration Node 1) and **HW-NODE-003** (Transducer Calibration Node 3) are linked to the signal mapping.\n*   The specific calibration parameter keys are found in the **Calibration_Database**. Based on the Asset Register's cross-sheet targets:\n    *   **HW-NODE-001** binds to **Calibration_Database (Row 5)**.\n    *   **HW-NODE-003** binds to **Calibration_Database (Row 7)**.\n\n### 3. Severe Mitigation Action (Loop Failure)\nIf the software experiences a \"Sensor Channel Data Inconsistency Loop\" (a loop failure), the mitigation action is governed by the **Nexus ETC Software SOW 2026** (ID: `nexus_etc_software_sow_2026`). \n\nDepending on the specific diagnostic check (DTC) triggered, the software must execute the following severe mitigation:\n*   **Action:** **\"Initiate System Safe Mode [Tier X] and cut voltage rails instantly.\"**\n    *   *Example:* For DTC **P2000** (Verification Fault Check 0), it initiates **Safe Mode Tier 0** and cuts voltage rails instantly.\n    *   *Example:* For DTC **P2002** (Verification Fault Check 2), it initiates **Safe Mode Tier 2** and cuts voltage rails instantly."
+        "cypher_query": "MATCH path = (source:Entity)-[r*..4]-(target:Entity) WHERE toLower(source.id) CONTAINS 'accelerator_pedal_signal' RETURN path",
+        "response": "Based on the provided engineering documentation and communication matrices, the end-to-end dependency chain for the Accelerator Pedal signal is as follows:\n\n### 1. Raw Signal Identification\nIn the **CAN Matrix (ID: can_matrix)**, the Accelerator Pedal is represented by two raw signal names within the `ECU_ETC_Pedal_Command` message (Msg ID: `0x100`):\n*   **ETC_AccelPedal_Track1_Raw**\n*   **ETC_AccelPedal_Track2_Raw**\n\n### 2. Calibration Parameter Binding\nAccording to the **Asset Register (ID: asset_register)**, signal bindings are cross-referenced between the software SOW and the calibration database. While the raw CAN signals are defined in the matrix, the Asset Register specifies that hardware nodes (such as Transducer Calibration Nodes) map to specific calibration targets. For the transducer nodes in the register:\n*   The mapping logic requires looking up the **Calibration_Database** (referenced by specific row numbers, e.g., Row 5, 7, 9, 11, 13, 15 for Transducer Calibration Nodes).\n\n### 3. Mitigation Action for Loop Failure\nFor failures categorized as a \"Sensor Channel Data Inconsistency Loop\" (which corresponds to the diagnostic assertions required for signal arrays in the **Nexus ETC Software SOW 2026**), the severe mitigation actions are defined by the DTC ID. \n\nDepending on the specific verification fault check triggered (P2000, P2002, P2004, P2006, P2008, P2010, etc., associated with the `CAN_Matrix`), the software must execute the following:\n*   **Mitigation Action:** Initiate System Safe Mode (Tier 0 or Tier 2, depending on the specific DTC) and **cut voltage rails instantly**."
       },
       {
         "run": 3,
-        "duration_seconds": 18.860169172286987,
+        "duration_seconds": 37.20519208908081,
         "intent": "CYPHER",
-        "cypher_query": "MATCH path = (sig:Entity)-[r*..4]-(target:Entity) \nWHERE toLower(sig.id) CONTAINS 'accelerator_pedal_signal' \nRETURN path",
-        "response": "Based on the provided engineering documentation, the end-to-end dependency chain for the Accelerator Pedal signal is traced as follows:\n\n### 1. Raw Signal Identification (CAN Communication Matrix)\nThe Accelerator Pedal signal is defined within the **CAN Matrix** (ID: `can_matrix`) under the message `ECU_ETC_Pedal_Command` (Msg ID: `0x100`). There are two raw signal tracks:\n*   **ETC_AccelPedal_Track1_Raw**\n*   **ETC_AccelPedal_Track2_Raw**\n\n### 2. Calibration Parameter Binding\nTo identify the calibration binding, the signal must be traced through the **Asset Register** (ID: `asset_register`) and the **Nexus ETC Software SOW 2026** (ID: `nexus_etc_software_sow_2026`):\n*   The **Asset Register** specifies that signal bindings must align with its nodes and corresponding cross-sheet references.\n*   For components mapped to the `Nexus_ETC_Software_SOW_2026.pdf` (which contains the diagnostic cluster map), the Asset Register directs the user to the **Calibration_Database**.\n*   Specifically, for the hardware nodes associated with these software delivery requirements (e.g., HW-NODE-000, 002, 004), the binding is found in the **Calibration_Database** (referenced by row numbers such as Row 4, 6, 8, etc., depending on the specific hardware node).\n\n### 3. Severe Mitigation Action (Loop Failure)\nIf the software experiences a \"Sensor Channel Data Inconsistency Loop\" (a loop failure), the mitigation action is determined by the **DTC ID** mapped to the signal in the **Nexus ETC Software SOW 2026** diagnostic cluster map. \n\nFor signals mapped to the **CAN_Matrix** (such as the Accelerator Pedal signals), the mitigation strategies are as follows:\n*   **DTC P2000 / P2004 / P2008:** Initiate **System Safe Mode Tier 0** and cut voltage rails instantly.\n*   **DTC P2002 / P2006 / P2010:** Initiate **System Safe Mode Tier 2** and cut voltage rails instantly.\n\n**Summary Table:**\n\n| Dependency Layer | Detail | Reference ID |\n| :--- | :--- | :--- |\n| **Raw Signal Name** | `ETC_AccelPedal_Track1_Raw` / `ETC_AccelPedal_Track2_Raw` | `can_matrix` |\n| **Calibration Binding** | `Calibration_Database` (via Asset Register cross-reference) | `asset_register` |\n| **Mitigation Action** | Initiate **System Safe Mode (Tier 0 or 2)** and **cut voltage rails instantly** | `nexus_etc_software_sow_2026` |"
+        "cypher_query": "MATCH path = (source:Entity)-[r*..4]-(target:Entity) \nWHERE toLower(source.id) CONTAINS 'accelerator_pedal_signal' \nRETURN path",
+        "response": "Based on the provided engineering documentation, the end-to-end dependency chain for the Accelerator Pedal signal is as follows:\n\n*   **Raw Signal Name (CAN Communication Matrix):** \n    The raw signals are identified as **`ETC_AccelPedal_Track1_Raw`** and **`ETC_AccelPedal_Track2_Raw`** (located in the `CAN_Matrix` under Message ID `0x100`, `ECU_ETC_Pedal_Command`).\n\n*   **Calibration Parameter Binding:** \n    According to the `Asset Register` (which maps signal bindings to calibration targets), hardware nodes processing transducer data (such as the Accelerator Pedal) bind to the **`Calibration_Database`**. Specifically, the register indicates a cross-sheet mapping where functional components are linked to specific rows within the `Calibration_Database`.\n\n*   **Severe Mitigation Action (Loop Failure):** \n    For \"Sensor Channel Data Inconsistency Loops\" (which apply to the diagnostic assertions for these signal arrays), the software must execute the following mitigation based on the DTC associated with the failure (e.g., P2000, P2002, P2004, P2006, P2008, P2010):\n    *   **Initiate System Safe Mode** (Tiers 0, 1, 2, or 3 depending on the specific DTC) **and cut voltage rails instantly**."
       },
       {
         "run": 4,
-        "duration_seconds": 7.88391900062561,
+        "duration_seconds": 10.918645858764648,
         "intent": "CYPHER",
-        "cypher_query": "MATCH path = (sig:Entity)-[r*..4]-(target:Entity) WHERE toLower(sig.id) CONTAINS 'accelerator_pedal_signal' RETURN path",
-        "response": "Based on the provided engineering documentation, the end-to-end dependency chain for the Accelerator Pedal signal is as follows:\n\n### 1. Raw Signal Identification (CAN Communication Matrix)\nIn the **CAN Matrix** (`can_matrix`), the Accelerator Pedal is represented by two raw signal tracks within the `ECU_ETC_Pedal_Command` message (Msg ID: `0x100`):\n*   **ETC_AccelPedal_Track1_Raw**\n*   **ETC_AccelPedal_Track2_Raw**\n\n### 2. Calibration Parameter Binding\nAccording to the **Asset Register** (`asset_register`), signal bindings must align with the Asset_Register nodes and their cross-sheet calibration targets. \n*   The Accelerator Pedal signals are processed via hardware nodes. For example, **HW-NODE-001** (Transducer Calibration Node 1) and **HW-NODE-003** (Transducer Calibration Node 3) are mapped to the Signal Mapping Sheet.\n*   The specific calibration binding is found in the **Calibration_Database**; for instance, HW-NODE-001 binds to **Calibration_Database (Row 5)** and HW-NODE-003 binds to **Calibration_Database (Row 7)**.\n\n### 3. Severe Mitigation Action (Loop Failure)\nIf the software experiences a \"Sensor Channel Data Inconsistency Loop\" (a loop failure), the mitigation action is determined by the specific DTC triggered in the **Nexus ETC Software SOW 2026** (`nexus_etc_software_sow_2026`). \n\nDepending on the specific verification fault check (DTC P2000 through P2011), the software must execute the following severe mitigation:\n*   **Action:** Initiate **System Safe Mode** (Tier 0, 1, 2, or 3 depending on the specific DTC) and **cut voltage rails instantly**."
+        "cypher_query": "MATCH path = (source:Entity)-[r*..4]-(target:Entity)\nWHERE toLower(source.id) CONTAINS 'accelerator_pedal_signal'\nRETURN path",
+        "response": "Based on the provided engineering documentation, the end-to-end dependency chain for the Accelerator Pedal signal is as follows:\n\n*   **Raw Signal Name (CAN Communication Matrix):** \n    The raw signals for the accelerator pedal are **`ETC_AccelPedal_Track1_Raw`** and **`ETC_AccelPedal_Track2_Raw`**, located in the `CAN_Matrix` under Message ID `0x100` (`ECU_ETC_Pedal_Command`).\n\n*   **Calibration Parameter Binding:** \n    According to the `Asset Register` and `Nexus ETC Software SOW 2026`, signal bindings must align with `Asset_Register` nodes and their corresponding cross-sheet calibration targets. The specific binding for this signal chain is found in the **`Calibration_Database`** (the specific row is determined by the hardware node mapping in the Asset Register).\n\n*   **Severe Mitigation Action (Loop Failure):** \n    If the software experiences a \"Sensor Channel Data Inconsistency Loop\" (a loop failure), the mitigation action depends on the specific DTC triggered:\n    *   **DTC P2000, P2004, P2008:** Initiate **System Safe Mode Tier 0 and cut voltage rails instantly**.\n    *   **DTC P2001, P2005, P2009:** Initiate **System Safe Mode Tier 1 and cut voltage rails instantly**.\n    *   **DTC P2002, P2006, P2010:** Initiate **System Safe Mode Tier 2 and cut voltage rails instantly**.\n    *   **DTC P2003, P2007, P2011:** Initiate **System Safe Mode Tier 3 and cut voltage rails instantly**."
       },
       {
         "run": 5,
-        "duration_seconds": 17.591408252716064,
+        "duration_seconds": 9.584610939025879,
         "intent": "CYPHER",
-        "cypher_query": "MATCH path = (sig:Entity)-[r*..4]-(target:Entity) \nWHERE toLower(sig.id) CONTAINS 'accelerator_pedal_signal' \nRETURN path",
-        "response": "Based on the provided engineering documentation, the end-to-end dependency chain for the Accelerator Pedal signal is traced as follows:\n\n### 1. Raw Signal Identification (CAN Communication Matrix)\nThe Accelerator Pedal signal is defined within the **CAN_Matrix** (ID: `can_matrix`) under the message **ECU_ETC_Pedal_Command** (Msg ID: `0x100`). There are two raw signal tracks:\n*   **ETC_AccelPedal_Track1_Raw** (Bit Start: 2, Length: 12)\n*   **ETC_AccelPedal_Track2_Raw** (Bit Start: 14, Length: 12)\n\n### 2. Calibration Parameter Binding\nThe binding chain is established through the **Asset Register** (ID: `asset_register`) and the **Nexus ETC Software SOW 2026** (ID: `nexus_etc_software_sow_2026`):\n*   The software SOW specifies that signal bindings must align with **Asset_Register** nodes.\n*   The Asset Register maps hardware nodes to calibration targets. For example, **HW-NODE-000** (Electronic Sub-Module Category 0) is linked to the `Nexus_ETC_Software_SOW_2026.pdf` and specifically points to **Calibration_Database (Row 4)**. \n*   *Note: While the specific \"key name\" (e.g., a variable name like `CAL_ACCEL_GAIN`) is not explicitly listed in the provided text segments, the binding mechanism is defined as a lookup to the **Calibration_Database** via the Asset Register's cross-sheet calibration target rows.*\n\n### 3. Severe Mitigation Action (Loop Failure)\nIf the system experiences a \"Sensor Channel Data Inconsistency Loop\" (a loop failure), the mitigation action is governed by the **Comprehensive Diagnostic Cluster Map** in the **Nexus ETC Software SOW 2026**. \n\nDepending on the specific DTC triggered (e.g., **P2000, P2002, P2004, P2006, P2008, P2010**), the software must execute the following severe mitigation:\n*   **Action:** Initiate **System Safe Mode** (Tier 0 or Tier 2 depending on the specific fault check) and **cut voltage rails instantly**."
+        "cypher_query": "MATCH path = (source:Entity)-[r*..4]-(target:Entity) WHERE toLower(source.id) CONTAINS 'accelerator_pedal_signal' RETURN path",
+        "response": "Based on the provided engineering documentation, the end-to-end dependency chain for the Accelerator Pedal signal is as follows:\n\n*   **Raw Signal Name (CAN Communication Matrix):** The raw signals for the accelerator pedal are **`ETC_AccelPedal_Track1_Raw`** and **`ETC_AccelPedal_Track2_Raw`** (both located under Message ID `0x100`, `ECU_ETC_Pedal_Command` in the `CAN_Matrix`).\n*   **Calibration Parameter Binding:** According to the `Asset_Register`, these signals are mapped to the **`Calibration_Database`** via specific target rows. While the exact row is dependent on the specific hardware node, the register specifies that hardware nodes (e.g., `HW-NODE-000` through `HW-NODE-012`) bind to the `Calibration_Database` via the **Cross-Sheet Calibration Target Row**.\n*   **Severe Mitigation Action (Loop Failure):** If a \"Sensor Channel Data Inconsistency Loop\" (a loop failure) occurs, the software must execute the following mitigation action (as detailed in the `Nexus ETC Software SOW 2026` diagnostic cluster map for related DTCs such as P2000, P2002, P2004, etc.): \n    *   **Initiate System Safe Mode (Tier 0, 1, 2, or 3 depending on the specific fault check) and cut voltage rails instantly.**"
       }
     ]
   }

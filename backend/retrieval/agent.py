@@ -93,16 +93,18 @@ def generate_cypher(query: str, schema: dict = None) -> str:
        - Always replace any hyphens in user-requested IDs with underscores (e.g., if the user asks for 'HW-NODE-005', write `WHERE toLower(e.id) CONTAINS 'hw_node_005'` instead of 'hw-node-005').
     5. Always return nodes and relationships (e.g., `RETURN source, r, target` or `RETURN path`).
     6. Limit Path Traversal Depth: NEVER perform completely unbounded variable-length path searches (like `-[r*]-` or `-[*]-`). When tracing paths or dependencies, always specify a maximum depth limit of at most 3 to 4 hops (e.g., `-[r*..3]-` or `-[*..4]-`) to prevent database timeout.
+    7. Enforce Standard Variable Names: When matching a single edge, always name the primary node `source` (or a specific type like `sig`, `dtc`), the relationship `r`, and the adjacent node `target`. Avoid changing variable names between runs (like `hw`, `c`, `cal`, `affected`, or `n`) to keep the query syntax highly consistent.
+    8. Avoid Redundant Filter Clauses: Do not generate speculative `OR` clauses in the `WHERE` statement matching display name or text content (e.g. `OR toLower(e.display_name) CONTAINS '...'`) if a primary ID filter is already specified, unless the user query explicitly demands fallback matching.
 
     Examples:
     - Question: "Show signals mapping to etc_actuator_status"
-      Cypher: MATCH (s:Entity)-[r:MAPS_TO]-(d:Entity {{id: 'etc_actuator_status'}}) RETURN s, r, d
+      Cypher: MATCH (source:Entity)-[r:MAPS_TO]-(target:Entity {{id: 'etc_actuator_status'}}) RETURN source, r, target
     - Question: "What is DTC P2122 connected to?"
-      Cypher: MATCH (d:Entity {{id: 'p2122'}})-[r]-(n:Entity) RETURN d, r, n LIMIT 10
+      Cypher: MATCH (source:Entity {{id: 'p2122'}})-[r]-(target:Entity) RETURN source, r, target LIMIT 10
     - Question: "Trace path from accelerator_pedal_signal to its software mitigations"
-      Cypher: MATCH path = (sig:Entity {{id: 'accelerator_pedal_signal'}})-[:MAPS_TO|BINDS_TO|DEPENDS_ON|TRIGGERS*..4]-(mitigation:Entity) RETURN path
+      Cypher: MATCH path = (sig:Entity {{id: 'accelerator_pedal_signal'}})-[:MAPS_TO|BINDS_TO|DEPENDS_ON|TRIGGERS*..4]-(target:Entity) RETURN path
     - Question: "Find communication sheet target for DTC ID P2001"
-      Cypher: MATCH (dtc:Entity {{id: 'p2001'}})-[r]-(target:Entity) WHERE toLower(target.display_name) CONTAINS 'communication sheet' OR toLower(target.raw_text_content) CONTAINS 'communication sheet' RETURN dtc, r, target
+      Cypher: MATCH (source:Entity {{id: 'p2001'}})-[r]-(target:Entity) WHERE toLower(target.display_name) CONTAINS 'communication sheet' OR toLower(target.raw_text_content) CONTAINS 'communication sheet' RETURN source, r, target
     """
     try:
         response = ollama.chat(
@@ -348,7 +350,8 @@ def synthesize_response(query: str, cypher_context: list, vector_context: list) 
     Guidelines:
     1. Base all answers strictly on the context details. If the context does not contain enough information, state it clearly. Do not make up engineering details.
     2. Reference specific entity IDs (e.g. DTC codes like P2122, signals, documents like ISO 26262) and relationship types (e.g. MAPS_TO, GOVERNED_BY).
-    3. Output in clean, readable Markdown format with bold text, tables, or bullet lists where appropriate.
+    3. Output Formatting: Use appropriate Markdown formatting (such as tables, bullet lists, or bold text) to present details clearly. Use Markdown tables when presenting structured parameter lists, registers, or comparisons.
+    4. Completeness & Relevance: Answer all parts of the user's query. Extract and report ONLY the specific information requested in the query. Do not include unrelated node properties or extra context details from the database (e.g., file references, display names, or calibration target rows) unless they are explicitly asked for.
     """
     
     user_content = f"User Query: {query}\n\n{context_str}"
@@ -360,7 +363,7 @@ def synthesize_response(query: str, cypher_context: list, vector_context: list) 
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_content}
             ],
-            options={"temperature": 0.2}
+            options={"temperature": 0.0}
         )
         return response.message.content.strip()
     except Exception as e:

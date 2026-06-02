@@ -16,7 +16,9 @@ This skill allows a Gemini agent or user to automatically run, evaluate, and ben
 * **Automated Multi-Run Execution**: Automatically runs each query 5 times sequentially using the GraphRAG pipeline to evaluate structural and semantic variance.
 * **ODS Parsing**: Reads benchmark queries directly from the OpenDocument Spreadsheet (`Test_output/cypher_query_consistency_testing.ods`) without requiring third-party library installations.
 * **Cypher Syntax Analysis**: Tracks unique Cypher variations generated per question and calculates the structural consistency rate.
-* **Semantic Consistency Evaluation**: Employs word-level Jaccard similarity to assess variations in the synthesized responses.
+* **Multi-Metric Similarity Evaluation**:
+  * **Syntactic Similarity (Jaccard)**: Evaluates vocabulary overlap stability across runs.
+  * **Semantic Similarity (Cosine)**: Leverages local vector embeddings to assess semantic alignment, ensuring formatting variations (like vertical vs. horizontal tables) do not trigger false inconsistency alerts.
 * **Performance Benchmark**: Calculates average query duration and standard deviation to detect query performance outliers.
 
 ---
@@ -25,7 +27,7 @@ This skill allows a Gemini agent or user to automatically run, evaluate, and ben
 
 ```text
 .gemini/skills/antigravity/
-├── SKILLS.md                       # This skill definition file
+├── SKILL.md                        # This skill definition file
 └── scripts/
     ├── run_consistency_tests.py     # Script that executes multi-run query pipelines
     └── analyze_results.py           # Script that analyzes variations and compiles the report
@@ -45,7 +47,7 @@ Execute the query runner script from the root workspace directory. This will exe
 *Output File*: `Test_output/consistency_runs_raw.json`
 
 ### 2. Run the Statistical Analysis
-Execute the analyzer script to compute consistency percentages, Jaccard similarities, average durations, and generate the final verification report.
+Execute the analyzer script to compute consistency percentages, Jaccard similarities, Cosine similarities, average durations, and generate the final verification report.
 ```bash
 .venv/bin/python .gemini/skills/antigravity/scripts/analyze_results.py
 ```
@@ -59,7 +61,8 @@ The analyzer outputs a report at `Test_output/consistency_test_report.md` contai
 1. **Executive Summary Table**:
    * **Intent Consistency**: Percentage of runs that classified intent under the same strategy (CYPHER vs. VECTOR).
    * **Cypher Consistency**: Percentage of runs that generated the most common Cypher query syntax.
-   * **Avg Similarity**: Word-overlap Jaccard score across all run comparisons.
-   * **Verdict**: Green (`🟢 Highly Consistent`), Yellow (`🟡 Moderately Consistent`), or Red (`🔴 Inconsistent`) status based on threshold limits (Highly Consistent if both Cypher and Semantic scores are >= 80%).
-2. **Overall Metrics**: Overall Cypher generation stability and semantic consistency scores.
+   * **Syntactic Sim (Jaccard)**: Word-overlap Jaccard score across all run comparisons.
+   * **Semantic Sim (Cosine)**: Embedding-based Cosine similarity score across all runs.
+   * **Verdict**: Green (`🟢 Highly Consistent`), Yellow (`🟡 Moderately Consistent`), or Red (`🔴 Inconsistent`) status based on threshold limits (Highly Consistent if Cypher consistency is >= 80% and Cosine similarity is >= 85%).
+2. **Overall Metrics**: Overall Cypher generation stability, overall Jaccard, and overall Cosine semantic consistency scores.
 3. **Detailed Breakdown**: Exact Cypher query text variations, run counts, execution durations, and sample outputs for each test question.
