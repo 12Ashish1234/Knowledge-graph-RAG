@@ -35,18 +35,49 @@ def classify_intent(query: str) -> str:
         print(f"Error during intent classification, defaulting to VECTOR: {e}")
         return "VECTOR"
 
-def generate_cypher(query: str) -> str:
+def get_active_schema() -> dict:
     """
-    Translates the user query into a valid Neo4j Cypher query.
+    Queries Neo4j dynamically for the currently active node labels and relationship types.
     """
-    system_prompt = """
+    labels = []
+    rel_types = []
+    try:
+        with GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USERNAME, NEO4J_PASSWORD)) as driver:
+            with driver.session() as session:
+                # Get labels
+                label_result = session.run("CALL db.labels()")
+                labels = [record[0] for record in label_result]
+                
+                # Get relationship types
+                rel_result = session.run("CALL db.relationshipTypes()")
+                rel_types = [record[0] for record in rel_result]
+    except Exception as e:
+        print(f"Error fetching active database schema: {e}")
+        
+    return {
+        "labels": labels,
+        "relationship_types": rel_types
+    }
+
+def generate_cypher(query: str, schema: dict = None) -> str:
+    """
+    Translates the user query into a valid Neo4j Cypher query using the active schema.
+    """
+    if not schema:
+        schema = {"labels": [], "relationship_types": []}
+        
+    labels_str = ", ".join(schema.get("labels", []))
+    rel_types_str = ", ".join(schema.get("relationship_types", []))
+
+    system_prompt = f"""
     You are an expert Neo4j Cypher query generator for an automotive requirements knowledge graph.
     Convert the user's natural language question into a single, valid, precise Cypher query.
     Do NOT output markdown blocks, conversational introductions, or trailing explanations. Return ONLY the Cypher query.
 
     Database Schema:
     - Base Label: :Entity (All nodes in the database have this label)
-    - Dynamic Sub-labels: Nodes are dynamically classified based on document context (e.g., :DOCUMENT, :HARDWARE, :SIGNAL, :DTC, :SAFETY_REQUIREMENT, :MITIGATION).
+    - Active Sub-labels (Do NOT use other labels): {labels_str}
+    - Active Relationship Types (Do NOT use other types): {rel_types_str}
     
     Properties on :Entity (and all subclasses):
       * id: string, unique lowercase ID (e.g., 'p2122', 'iso26262', 'ecu_etc_pedal_command', 'hw_node_012')
@@ -54,19 +85,24 @@ def generate_cypher(query: str) -> str:
       * raw_text_content: string (stores matching document text, spreadsheet rows, or narrative paragraphs)
 
     Query Formatting Rules:
-    1. Match node IDs case-insensitively or lowercase them. E.g. use `WHERE e.id = 'p2122'` or `WHERE toLower(e.id) CONTAINS 'p2122'`.
-    2. Write direction-agnostic Cypher queries using undirected relationship patterns like `-[r]-` or specific types like `-[r:MAPS_TO]-` to support the dynamic schema.
-    3. Always return nodes and relationships (e.g., `RETURN source, r, target` or `RETURN path`).
-    4. Since node labels and relationship types are dynamic, prefer matching on the base label `:Entity` (e.g., `MATCH (e:Entity {id: 'hw_node_012'})`) rather than specific sub-labels, unless the sub-label is clearly named in the query.
-    5. Prefer matching relationship structures using undirected variables `-[r]-` when the relationship type is unknown or query hits are prioritized.
+    1. Case-Insensitive String Filtering: Always use `toLower(node.property) CONTAINS 'lowercase_value'` for string filtering (e.g., display name, raw text content) to prevent casing mismatches.
+    2. Active Relationship Constraints: When matching paths or relationship edges, you MUST ONLY use relationship types present in the Active Relationship Types list above. If a relationship type isn't present in the list, write an undirected general relationship `-[r]-` or choose the most appropriate one from the list.
+    3. Avoid Speculative / Restrictive Target Filters: NEVER filter target nodes by descriptive words from the question like 'communication sheet', 'vendor', 'sourcing', or 'calibration' (e.g., do NOT add `WHERE toLower(target.display_name) CONTAINS 'communication sheet'`). Simply match the primary node and return its entire 1-hop neighborhood (e.g., `MATCH (dtc:Entity)-[r]-(target:Entity) WHERE toLower(dtc.id) CONTAINS 'p2001' RETURN dtc, r, target`) and let the synthesizer extract the target sheet or pin from the returned graph context.
+    4. Flexible ID Matching & Separator Normalization: Node IDs in the database often have prefixes or suffixes (e.g., DTCs are stored as 'dtc_p2001' instead of 'p2001', and signals have prefixes like 'sig_'). Additionally, database IDs strictly use underscores ('_') instead of hyphens ('-'). Therefore:
+       - Always match IDs using case-insensitive CONTAINS checks (e.g., `WHERE toLower(e.id) CONTAINS 'p2001'`) rather than exact equality.
+       - Always replace any hyphens in user-requested IDs with underscores (e.g., if the user asks for 'HW-NODE-005', write `WHERE toLower(e.id) CONTAINS 'hw_node_005'` instead of 'hw-node-005').
+    5. Always return nodes and relationships (e.g., `RETURN source, r, target` or `RETURN path`).
+    6. Limit Path Traversal Depth: NEVER perform completely unbounded variable-length path searches (like `-[r*]-` or `-[*]-`). When tracing paths or dependencies, always specify a maximum depth limit of at most 3 to 4 hops (e.g., `-[r*..3]-` or `-[*..4]-`) to prevent database timeout.
 
     Examples:
     - Question: "Show signals mapping to etc_actuator_status"
-      Cypher: MATCH (s:Entity)-[r:MAPS_TO]-(d:Entity {id: 'etc_actuator_status'}) RETURN s, r, d
+      Cypher: MATCH (s:Entity)-[r:MAPS_TO]-(d:Entity {{id: 'etc_actuator_status'}}) RETURN s, r, d
     - Question: "What is DTC P2122 connected to?"
-      Cypher: MATCH (d:Entity {id: 'p2122'})-[r]-(n:Entity) RETURN d, r, n LIMIT 10
-    - Question: "Trace path from iso26262 to DTC P2104"
-      Cypher: MATCH path = shortestPath((doc:Entity {id: 'iso26262'})-[*..5]-(dtc:Entity {id: 'p2104'})) RETURN path
+      Cypher: MATCH (d:Entity {{id: 'p2122'}})-[r]-(n:Entity) RETURN d, r, n LIMIT 10
+    - Question: "Trace path from accelerator_pedal_signal to its software mitigations"
+      Cypher: MATCH path = (sig:Entity {{id: 'accelerator_pedal_signal'}})-[:MAPS_TO|BINDS_TO|DEPENDS_ON|TRIGGERS*..4]-(mitigation:Entity) RETURN path
+    - Question: "Find communication sheet target for DTC ID P2001"
+      Cypher: MATCH (dtc:Entity {{id: 'p2001'}})-[r]-(target:Entity) WHERE toLower(target.display_name) CONTAINS 'communication sheet' OR toLower(target.raw_text_content) CONTAINS 'communication sheet' RETURN dtc, r, target
     """
     try:
         response = ollama.chat(
@@ -365,7 +401,8 @@ def query_pipeline(query: str) -> dict:
     
     # 5. Run Cypher query if intent matches CYPHER
     if intent == "CYPHER":
-        cypher_query = generate_cypher(query)
+        schema = get_active_schema()
+        cypher_query = generate_cypher(query, schema)
         if cypher_query:
             cypher_results = run_cypher_query(cypher_query)
             # Handle empty cypher results

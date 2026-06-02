@@ -82,7 +82,10 @@ class CloudGraphExtractionAgent:
         }
         
         Formatting and Schema Rules:
-        1. Node ID: A unique, lowercase, alphanumeric identifier (e.g. 'hw_node_012', 'etc_accelpedal_pos_valid', 'iso26262', 'ecu_etc_pedal_command'). Do not include spaces, hyphens, or file extensions.
+        1. Node ID: A unique, strictly lowercase, alphanumeric identifier (e.g. 'hw_node_012', 'etc_accelpedal_pos_valid', 'iso26262', 'ecu_etc_pedal_command').
+           - MUST use underscores ('_') as the ONLY separator.
+           - MUST NOT contain any spaces, hyphens ('-'), periods ('.'), or file extensions.
+           - Example: Use 'hw_node_012' instead of 'HW-NODE-012' or 'hw-node-012'.
         2. Node LABEL: A short, UPPERCASE word classifying the entity type logically (e.g. 'DOCUMENT', 'HARDWARE', 'SIGNAL', 'DTC', 'SAFETY_REQUIREMENT', 'MITIGATION', etc.). You have the flexibility to define descriptive labels.
         3. Edge TYPE: A short, UPPERCASE word describing the relationship between source and target nodes logically (e.g. 'REFERENCES', 'MAPS_TO', 'CALIBRATES', 'GOVERNS', 'IMPLEMENTS', 'DEPENDS_ON', etc.). You have the flexibility to define relationship types.
         4. Cross-Document References: Review the list of existing discovered nodes from other documents. If the current document links or references any of these existing entities, explicitly include those relationships in the "edges" list using their exact ID as source or target. Do not duplicate nodes that already exist in the list.
