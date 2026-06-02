@@ -45,39 +45,28 @@ def generate_cypher(query: str) -> str:
     Do NOT output markdown blocks, conversational introductions, or trailing explanations. Return ONLY the Cypher query.
 
     Database Schema:
-    - Label: :Entity
-    - Subclasses (additional labels):
-      * :DOCUMENT (represents specifications or workbook sheets)
-      * :HARDWARE_ID (represents components/nodes)
-      * :SIGNAL (represents network frames/signals)
-      * :DTC_CODE (represents diagnostic trouble codes)
-
+    - Base Label: :Entity (All nodes in the database have this label)
+    - Dynamic Sub-labels: Nodes are dynamically classified based on document context (e.g., :DOCUMENT, :HARDWARE, :SIGNAL, :DTC, :SAFETY_REQUIREMENT, :MITIGATION).
+    
     Properties on :Entity (and all subclasses):
-      * id: string, unique lowercase ID (e.g., 'p2122', 'iso26262', 'ecu_etc_pedal_command', etc.)
+      * id: string, unique lowercase ID (e.g., 'p2122', 'iso26262', 'ecu_etc_pedal_command', 'hw_node_012')
       * display_name: string, human-readable name
       * raw_text_content: string (stores matching document text, spreadsheet rows, or narrative paragraphs)
 
-    Relationship Types:
-      * GOVERNED_BY: DOCUMENT is governed by another safety regulation, or SIGNAL/DTC_CODE is governed by a DOCUMENT.
-      * MAPS_TO: SIGNAL maps to a HARDWARE_ID, or DTC_CODE maps to a SIGNAL/HARDWARE_ID.
-      * REFERENCES: DOCUMENT references another DOCUMENT, or hardware references a signal.
-      * CALIBRATES: Calibration signal or component calibration parameters.
-      * MENTIONED_IN: Entity node is mentioned in/defined in a DOCUMENT node.
-
     Query Formatting Rules:
     1. Match node IDs case-insensitively or lowercase them. E.g. use `WHERE e.id = 'p2122'` or `WHERE toLower(e.id) CONTAINS 'p2122'`.
-    2. When returning paths, limit the depth if needed (e.g., `-[r:MAPS_TO*1..3]-`).
+    2. Write direction-agnostic Cypher queries using undirected relationship patterns like `-[r]-` or specific types like `-[r:MAPS_TO]-` to support the dynamic schema.
     3. Always return nodes and relationships (e.g., `RETURN source, r, target` or `RETURN path`).
-    4. Do not make up relationship types or properties.
-    5. Unless the direction of the relationship is strictly specified and critical, write direction-agnostic queries using undirected relationship patterns like `-[r]-` or `-[r:MAPS_TO]-` instead of `-[r]->` or `<-[r]-`. This ensures queries return results regardless of edge direction.
+    4. Since node labels and relationship types are dynamic, prefer matching on the base label `:Entity` (e.g., `MATCH (e:Entity {id: 'hw_node_012'})`) rather than specific sub-labels, unless the sub-label is clearly named in the query.
+    5. Prefer matching relationship structures using undirected variables `-[r]-` when the relationship type is unknown or query hits are prioritized.
 
     Examples:
     - Question: "Show signals mapping to etc_actuator_status"
-      Cypher: MATCH (s:SIGNAL)-[r:MAPS_TO]-(d:Entity {id: 'etc_actuator_status'}) RETURN s, r, d
+      Cypher: MATCH (s:Entity)-[r:MAPS_TO]-(d:Entity {id: 'etc_actuator_status'}) RETURN s, r, d
     - Question: "What is DTC P2122 connected to?"
-      Cypher: MATCH (d:DTC_CODE {id: 'p2122'})-[r]-(n:Entity) RETURN d, r, n LIMIT 10
+      Cypher: MATCH (d:Entity {id: 'p2122'})-[r]-(n:Entity) RETURN d, r, n LIMIT 10
     - Question: "Trace path from iso26262 to DTC P2104"
-      Cypher: MATCH path = shortestPath((doc:DOCUMENT {id: 'iso26262'})-[*..5]-(dtc:DTC_CODE {id: 'p2104'})) RETURN path
+      Cypher: MATCH path = shortestPath((doc:Entity {id: 'iso26262'})-[*..5]-(dtc:Entity {id: 'p2104'})) RETURN path
     """
     try:
         response = ollama.chat(

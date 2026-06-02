@@ -13,30 +13,32 @@ In large-scale automotive manufacturing, design validation, compliance mapping (
 Traditional vector database RAG architectures parse these documents by slicing text into flat chunks, losing critical spatial references and connection topology. As a result, questions requiring multi-hop reasoning (such as *"If a calibration sensor mapped in a workbook sheet is modified, what communication signals and DTC diagnostic trouble codes are impacted?"*) cannot be answered reliably.
 
 ### The GraphRAG Solution
-1.  **Ingestion Stage ([parser.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/parser.py))**: Extracts semantic tables preserving 2D coordinate lists alongside raw text narratives via [CloudNexusIngestionEngine](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/parser.py#L8).
-2.  **Extraction Stage ([extraction_agent.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/extraction_agent.py))**: Leverages the local Ollama LLM ([CloudGraphExtractionAgent](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/extraction_agent.py#L9)) to discover complex engineering links and outputs [cloud_graph_blueprint.json](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/cloud_graph_blueprint.json).
-3.  **Persistence Layer ([db_ingestion.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/db_ingestion.py))**: Loads structures into Neo4j.
-4.  **Hybrid Indexing Layer ([db_indexing.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/db_indexing.py))**: Maps row-level context and builds semantic embeddings.
-5.  **Multi-channel Retrieval Orchestration ([agent_retrieval.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/agent_retrieval.py))**: Connects users to the graph.
+1.  **Ingestion Stage ([parser.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/backend/ingestion/parser.py))**: Extracts semantic tables preserving 2D coordinate lists alongside raw text narratives via [CloudNexusIngestionEngine](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/backend/ingestion/parser.py).
+2.  **Extraction Stage ([extraction_agent.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/backend/ingestion/extraction_agent.py))**: Leverages the local Ollama LLM ([CloudGraphExtractionAgent](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/backend/ingestion/extraction_agent.py)) to discover complex engineering links and compile [cloud_graph_blueprint.json](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/cloud_graph_blueprint.json) using dynamic schemas and state-aware cross-document registries.
+3.  **Persistence Layer ([loader.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/backend/database/loader.py))**: Loads dynamic structures and labels into Neo4j.
+4.  **Hybrid Indexing Layer ([indexer.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/backend/database/indexer.py))**: Maps row-level context, links references on the base `:Entity` label, and builds semantic vector embeddings.
+5.  **Multi-channel Retrieval Orchestration ([agent.py](file:///Users/ashishd/WORK/My-Learnings/Knowledge-Graph/backend/retrieval/agent.py))**: Connects users to the graph via label-agnostic Cypher queries and hybrid vector/keyword retrieval.
 
 ---
 
 ## 🛠 Future Architectural Improvements
 
-Although our dense vector + sparse keyword/text search successfully handles row-level workbook mapping and timing boundaries, several improvements can be introduced as the codebase grows:
+### 1. Unified Ontology Mapping & Schema Registry
+*   **Limitation**: With a fully dynamic, LLM-generated schema, node labels (e.g. `CAN_MESSAGE` vs `CAN_FRAME`) and relationship types (e.g. `CALIBRATES` vs `CALIBRATION_OF`) can vary slightly across runs or different document formats.
+*   **Improvement**: Implement an Ontology Mapping Layer or Schema Registry. A background LLM agent maps dynamic labels to standard canonical categories (e.g., alias resolving `CAN_FRAME` -> `CAN_MESSAGE`) or validates the generated blueprint against a set of system-level ontology rules before ingesting to Neo4j.
 
-### 1. Hierarchical Graph Chunking (Document Chunking)
-*   **Limitation**: Currently, large documents (like pdfs or sheets) are stored on a single node and truncated to 5,000 characters for vector embedding, which dilutes semantic retrieval signals.
-*   **Improvement**: Introduce `RequirementChunk` or `DocumentSection` nodes connected to parent `DOCUMENT` nodes via `PART_OF` relationships. Each chunk node gets its own precise vector embedding. During retrieval, vector search matches specific chunks, and we traverse the `PART_OF` and `MENTIONED_IN` edges to pull the surrounding context.
+### 2. Multi-Agent Consensus for Relationship Extraction
+*   **Limitation**: Zero-shot extraction using a single LLM pass can occasionally result in hallucinations, missing edges, or parsing failures.
+*   **Improvement**: Deploy a multi-agent consensus team (e.g., an Extractor Agent, a Critic Agent, and a Resolver Agent). The Extractor generates the nodes and edges, the Critic flags missing connections or invalid IDs, and the Resolver consolidates the feedback to produce a highly precise, validated graph.
 
-### 2. Few-Shot Text-to-Cypher Enhancements
-*   **Limitation**: Natural language to Cypher translation relies on zero-shot instructions, which can occasionally output invalid Cypher syntax or fail to resolve relationships for complex, nested questions.
-*   **Improvement**: Provide the Cypher generator with a few-shot prompt template containing exact question-to-Cypher translations (e.g. specific examples of signal-to-hardware trace, compliance check, and shortest path calculations). Incorporate a dry-run validator that compiles the Cypher query locally and fixes syntax errors before executing on the database.
+### 3. Hierarchical Graph Chunking
+*   **Limitation**: Currently, large specifications are stored on a single node and truncated to 5,000 characters for vector embedding, which dilutes semantic retrieval signals.
+*   **Improvement**: Introduce `RequirementChunk` or `DocumentSection` nodes connected to parent document nodes via `PART_OF` relationships. Each chunk node gets its own vector embedding, allowing the retriever to search specific chunks and traverse structural paths to build rich context.
 
-### 3. Dynamic Graph Merging & Entity Resolution
+### 4. Few-Shot Text-to-Cypher Enhancements & Dry-Run Validator
+*   **Limitation**: Natural language to Cypher translation relies on zero-shot instructions, which can occasionally output invalid Cypher syntax or fail to resolve relationships for complex questions.
+*   **Improvement**: Provide the Cypher generator with a few-shot prompt template containing exact question-to-Cypher translations. Inject a dry-run validator that executes `EXPLAIN` on the generated Cypher locally and auto-corrects any database compilation errors.
+
+### 5. Incremental Ingestion & Entity Resolution
 *   **Limitation**: Re-running the pipeline currently clears the database and builds the graph from scratch.
-*   **Improvement**: Implement an incremental ingestion model. As new document packages are dropped in the sandbox, the agent resolves overlapping entities (e.g., merging a newly imported specification's signal with an existing signal in the database) using LLM-based entity resolution rules, rather than duplicating nodes.
-
-### 4. Automated Compliance Auditing Agents
-*   **Limitation**: The current assistant is reactive (only answers user queries).
-*   **Improvement**: Build an active, background compliance agent that periodically traverses the graph to scan for configuration conflicts. For instance, if a signal is mapped with a functional safety limit of 10ms in a compliance document (`iso26262`), but the communication workbook (`CAN_Matrix`) lists it as being transmitted on a 50ms task scheduler, the agent can auto-flag this compliance violation in the frontend dashboard.
+*   **Improvement**: Implement an incremental ingestion model. As new document packages are dropped in, the agent resolves overlapping entities (e.g., merging a newly imported specification's signal with an existing signal in the database) using LLM-based entity resolution rules, rather than duplicating nodes.

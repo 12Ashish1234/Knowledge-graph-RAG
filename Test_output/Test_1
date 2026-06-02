@@ -1,0 +1,48 @@
+1. Removed Data
+
+Some signals were completely deleted (e.g., tcu_targetgear, abs_brakepedal_pressed)
+* System is cleaning unused or redundant signals
+
+
+2. Better Naming (Clarity Improvement)
+
+Names changed from singular/confusing → clearer plural or readable form
+
+“BMS Cell Volt 00-19” → “BMS Cell Voltages 00-19”
+“SmartSensor_Node” → “SmartSensor Node”
+* Only readability improved, no logic change
+
+
+
+
+3. Label Standardization
+
+* More precise classification of data type
+
+
+4. ISO Reference Updated
+
+iso26262 → iso26262_compliance_amd
+Type changed to a regulatory mapping mandate
+* Stronger and more explicit compliance definition
+
+
+5. Relationship Changes (Important)
+
+MAPS_TO → BINDS_TO (for calibration → signal)
+SUBSCRIBED_BY → CONSUMED_BY (for LIN signals)
+* More accurate representation of data flow/usage
+
+
+6. Context Improvements
+
+Added exact CAN message ranges for BMS signals
+LIN and signal descriptions simplified/clarified
+* Better documentation, easier to understand system flow
+
+
+7. DTC Behavior Enhanced
+
+Safe mode now includes: “cut voltage rails”
+*More strict safety action defined
+

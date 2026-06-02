@@ -142,8 +142,24 @@ def run_hybrid_indexing():
             # 3. Retrieve all nodes to compute embeddings and update properties
             with driver.session() as session:
                 print("Retrieving entities and document nodes from database...")
-                # Fetch all DOCUMENT IDs for linking
-                doc_result = session.run("MATCH (d:DOCUMENT) RETURN d.id AS id")
+                # Build a set of file-based candidate document IDs
+                file_ids = []
+                for fname in extracted_inventory.keys():
+                    base_id = os.path.splitext(fname.lower())[0]
+                    file_ids.append(base_id)
+                    # Also add individual sheet names as possible targets
+                    doc = extracted_inventory[fname]
+                    for sheet_name in doc.tabular_data.keys():
+                        file_ids.append(sheet_name.lower())
+                
+                # Fetch all potential document/file node IDs from Entity
+                doc_result = session.run("""
+                MATCH (d:Entity)
+                WHERE d.label IN ['DOCUMENT', 'FILE', 'SPECIFICATION', 'Sheet']
+                   OR d:DOCUMENT OR d:FILE OR d:SPECIFICATION
+                   OR toLower(d.id) IN $file_ids
+                RETURN d.id AS id
+                """, file_ids=file_ids)
                 existing_docs = [record["id"] for record in doc_result]
                 
                 # Fetch all Entity nodes
@@ -175,7 +191,7 @@ def run_hybrid_indexing():
                         if matched_doc_id and matched_doc_id != node_id:
                             session.run("""
                             MATCH (source:Entity {id: $source_id})
-                            MATCH (target:DOCUMENT {id: $target_id})
+                            MATCH (target:Entity {id: $target_id})
                             MERGE (source)-[:MENTIONED_IN]->(target)
                             """, source_id=node_id, target_id=matched_doc_id)
                     
